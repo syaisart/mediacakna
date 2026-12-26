@@ -504,7 +504,7 @@
                   <div class="text-xs text-slate-400 mt-1">Artikel Diterbitkan</div>
                 </div>
                 <div class="bg-slate-800/50 border border-slate-800 rounded-2xl p-4 text-center">
-                  <div class="font-serif text-2xl sm:text-3xl font-black text-amber-400">6</div>
+                  <div id="org-stat-categories" class="font-serif text-2xl sm:text-3xl font-black text-amber-400">6</div>
                   <div class="text-xs text-slate-400 mt-1">Kategori Liputan</div>
                 </div>
                 <div class="bg-slate-800/50 border border-slate-800 rounded-2xl p-4 text-center">
@@ -572,6 +572,14 @@
               </div>
             </div>
 
+          </div>
+
+          <div class="mt-16 pt-12 border-t border-slate-700">
+            <div class="flex flex-wrap items-end justify-between gap-4 mb-7">
+              <div><span class="text-xs font-bold uppercase tracking-[.2em] text-amber-400">Di sebalik Media Cakna</span><h3 class="font-serif text-3xl font-black text-white mt-2">Pasukan Kami</h3><p class="text-sm text-slate-400 mt-2">Kenali individu yang menggerakkan Media Cakna.</p></div>
+              <div class="flex gap-2"><button type="button" onclick="scrollTeam(-1)" aria-label="Pasukan sebelumnya" class="w-10 h-10 rounded-full border border-slate-600 hover:bg-slate-700">&#8592;</button><button type="button" onclick="scrollTeam(1)" aria-label="Pasukan seterusnya" class="w-10 h-10 rounded-full border border-slate-600 hover:bg-slate-700">&#8594;</button></div>
+            </div>
+            <div id="public-team-carousel" class="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-4"><p class="text-slate-400 text-sm">Belum ada ahli pasukan ditambah.</p></div>
           </div>
         </div>
       </section>
@@ -829,7 +837,7 @@
             <div class="text-xs sm:text-sm leading-relaxed">
               <div class="font-bold text-amber-900">Mod Tempatan Aktif (Data Tidak Disegerakkan ke Peranti Lain)</div>
               <p class="mt-1 text-amber-800">
-                Laman ini sedang berjalan di luar awan tanpa konfigurasi pangkalan data. Untuk menyegerakkan berita dan akaun admin ke semua peranti secara masa nyata apabila dihoskan di Netlify/Vercel/GitHub Pages, isikan kunci projek anda pada objek <code class="px-1.5 py-0.5 rounded bg-amber-200/70 font-mono text-xs"></code> di bahagian atas skrip <code class="px-1.5 py-0.5 rounded bg-amber-200/70 font-mono text-xs">index.html</code>.
+                Laman ini sedang berjalan di luar awan tanpa konfigurasi pangkalan data. Untuk menyegerakkan berita dan akaun admin ke semua peranti secara masa nyata apabila dihoskan di Netlify/Vercel/GitHub Pages, isikan kunci projek anda pada objek <code class="px-1.5 py-0.5 rounded bg-amber-200/70 font-mono text-xs">CUSTOM_FIREBASE_CONFIG</code> di bahagian atas skrip <code class="px-1.5 py-0.5 rounded bg-amber-200/70 font-mono text-xs">index.html</code>.
               </p>
             </div>
           </div>
@@ -1156,6 +1164,21 @@
               </div>
             </div>
 
+            <div class="pt-6 border-t border-slate-200 space-y-4">
+              <div><h3 class="font-serif text-lg font-black text-navy-900">Pengurusan Pasukan Kami</h3><p class="text-xs text-slate-500">Tambah, sunting atau padam profil ahli pasukan.</p></div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="team-name" placeholder="Nama panggilan" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <input id="team-role" placeholder="Jawatan" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <input id="team-image" placeholder="URL gambar (https://...)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <button type="button" onclick="addTeamMember()" class="px-4 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold">+ Tambah Ahli Pasukan</button>
+              <div id="admin-team-list" class="divide-y divide-slate-100 border border-slate-200 rounded-xl px-4"></div>
+            </div>
+            <div class="pt-6 border-t border-slate-200 space-y-4">
+              <div><h3 class="font-serif text-lg font-black text-navy-900">Pengurusan Kategori Berita</h3><p class="text-xs text-slate-500">Kategori boleh ditambah, disunting dan dipadam oleh admin.</p></div>
+              <div class="flex flex-col sm:flex-row gap-2"><input id="new-category-name" placeholder="Nama kategori baharu" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm" /><button type="button" onclick="addCategory()" class="px-4 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold">+ Tambah Kategori</button></div>
+              <div id="admin-category-list" class="space-y-2"></div>
+            </div>
             <div class="pt-4 border-t border-slate-200">
               <button type="submit" id="org-save-btn" class="px-6 py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-sm font-bold shadow-md transition">
                 Simpan Maklumat Organisasi
@@ -1367,19 +1390,18 @@
     /* fail index.html ini di luar persekitaran pratinjau.                 */
     /* ------------------------------------------------------------------- */
     const CUSTOM_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCXDNeQTxZVQJBP4ASdvl-X6XniJAMLIh4",
-  authDomain: "mcakk-5518f.firebaseapp.com",
-  databaseURL: "https://mcakk-5518f-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "mcakk-5518f",
-  storageBucket: "mcakk-5518f.firebasestorage.app",
-  messagingSenderId: "869772881631",
-  appId: "1:869772881631:web:b9655cdabbf873c1b4036a"
-};
+      apiKey: '',
+      authDomain: '',
+      projectId: '',
+      storageBucket: '',
+      messagingSenderId: '',
+      appId: '',
+    };
 
     /* ------------------------------------------------------------------- */
     /* KONSTANTA & DATA LALAI                                              */
     /* ------------------------------------------------------------------- */
-    const CATEGORIES = ['Nasional', 'Ekonomi', 'Sukan', 'Teknologi', 'Dunia', 'Hiburan'];
+    let CATEGORIES = ['Nasional', 'Ekonomi', 'Sukan', 'Teknologi', 'Dunia', 'Hiburan'];
     const LS_ARTICLES_KEY = 'media_cakna_articles_v1';
     const LS_ORG_KEY = 'media_cakna_org_v3';
     const LS_ADMINS_KEY = 'media_cakna_admins_v1';
@@ -1410,6 +1432,8 @@
       email: 's78810@ocean.umt.edu.my',
       phone: '+609-668 4100',
       socialHandle: '@MCAKK.UMT',
+      categories: ['Nasional', 'Ekonomi', 'Sukan', 'Teknologi', 'Dunia', 'Hiburan'],
+      team: [],
       socials: {
         facebook: 'https://www.facebook.com/mcakk.umt',
         instagram: 'https://www.instagram.com/mcakk.umt',
@@ -1814,12 +1838,17 @@
             ...DEFAULT_ORG_INFO,
             ...parsedOrg,
             socials: { ...DEFAULT_ORG_INFO.socials, ...(parsedOrg.socials || {}) },
+            categories: Array.isArray(parsedOrg.categories) && parsedOrg.categories.length ? parsedOrg.categories : [...DEFAULT_ORG_INFO.categories],
+            team: Array.isArray(parsedOrg.team) ? parsedOrg.team : [],
           };
+          CATEGORIES = [...orgInfo.categories];
         } else {
-          orgInfo = { ...DEFAULT_ORG_INFO, socials: { ...DEFAULT_ORG_INFO.socials } };
+          orgInfo = { ...DEFAULT_ORG_INFO, socials: { ...DEFAULT_ORG_INFO.socials }, categories: [...DEFAULT_ORG_INFO.categories], team: [] };
+          CATEGORIES = [...orgInfo.categories];
         }
       } catch (err) {
-        orgInfo = { ...DEFAULT_ORG_INFO, socials: { ...DEFAULT_ORG_INFO.socials } };
+        orgInfo = { ...DEFAULT_ORG_INFO, socials: { ...DEFAULT_ORG_INFO.socials }, categories: [...DEFAULT_ORG_INFO.categories], team: [] };
+        CATEGORIES = [...orgInfo.categories];
       }
 
       try {
@@ -1990,9 +2019,13 @@
               ...DEFAULT_ORG_INFO,
               ...data,
               socials: { ...DEFAULT_ORG_INFO.socials, ...(data.socials || {}) },
+              categories: Array.isArray(data.categories) && data.categories.length ? data.categories : [...DEFAULT_ORG_INFO.categories],
+              team: Array.isArray(data.team) ? data.team : [],
             };
+            CATEGORIES = [...orgInfo.categories];
           } else {
-            orgInfo = { ...DEFAULT_ORG_INFO, socials: { ...DEFAULT_ORG_INFO.socials } };
+            orgInfo = { ...DEFAULT_ORG_INFO, socials: { ...DEFAULT_ORG_INFO.socials }, categories: [...DEFAULT_ORG_INFO.categories], team: [] };
+          CATEGORIES = [...orgInfo.categories];
           }
           renderPublicPortal();
           if (currentAdmin && currentAdminView === 'org') {
@@ -2279,6 +2312,7 @@
       document.getElementById('org-public-email').textContent = orgInfo.email;
       document.getElementById('org-public-phone').textContent = orgInfo.phone;
       document.getElementById('org-stat-articles').textContent = `${publishedCount}+`;
+      const catStat = document.getElementById('org-stat-categories'); if (catStat) catStat.textContent = CATEGORIES.length;
 
       const handle = orgInfo.socialHandle || '@MCAKK.UMT';
       const socials = { ...DEFAULT_ORG_INFO.socials, ...(orgInfo.socials || {}) };
@@ -2343,6 +2377,7 @@
       renderCategoryPills(published);
       renderCategoricalNews(published);
       renderOrgPublicSection(published.length);
+      renderTeamCarousel();
 
       const btnText = document.getElementById('header-admin-btn-text');
       if (btnText) {
@@ -2780,10 +2815,11 @@
     /* EDITOR ARTIKEL & MUAT NAIK GAMBAR (MAMPATAN 800px / 0.72)           */
     /* ------------------------------------------------------------------- */
     window.openNewArticleEditor = function () {
+      const catSelect = document.getElementById('editor-category'); if (catSelect) catSelect.innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       document.getElementById('editor-heading').textContent = 'Tulis Berita Baharu';
       document.getElementById('editor-article-id').value = '';
       document.getElementById('editor-title').value = '';
-      document.getElementById('editor-category').value = 'Nasional';
+      document.getElementById('editor-category').value = CATEGORIES[0] || '';
       document.getElementById('editor-author').value = currentAdmin ? currentAdmin.name : 'Meja Berita Media Cakna';
       document.getElementById('editor-excerpt').value = '';
       document.getElementById('editor-content').value = '';
@@ -2796,6 +2832,7 @@
       const art = articles.find((a) => a.id === articleId);
       if (!art) return;
 
+      const catSelect = document.getElementById('editor-category'); if (catSelect) catSelect.innerHTML = [...new Set([...CATEGORIES, art.category])].map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       document.getElementById('editor-heading').textContent = 'Sunting Berita';
       document.getElementById('editor-article-id').value = art.id;
       document.getElementById('editor-title').value = art.title;
@@ -3114,6 +3151,70 @@
       }
     };
 
+    function renderTeamCarousel() {
+      const el = document.getElementById('public-team-carousel');
+      if (!el) return;
+      const team = Array.isArray(orgInfo.team) ? orgInfo.team : [];
+      el.innerHTML = team.length ? team.map((m) => `
+        <article class="snap-start shrink-0 w-56 sm:w-64 bg-slate-800 border border-slate-700 rounded-2xl overflow-hidden">
+          <img src="${escapeHtml(m.image || 'https://placehold.co/600x700/172033/ffffff?text=Media+Cakna')}" alt="${escapeHtml(m.name)}" onerror="this.src='https://placehold.co/600x700/172033/ffffff?text=Media+Cakna'" class="w-full h-64 object-cover bg-slate-700" />
+          <div class="p-4"><h4 class="font-bold text-white text-lg">${escapeHtml(m.name)}</h4><p class="text-xs font-semibold text-amber-400 mt-1">${escapeHtml(m.role)}</p></div>
+        </article>`).join('') : '<p class="text-slate-400 text-sm">Belum ada ahli pasukan ditambah.</p>';
+    }
+    window.scrollTeam = function(direction) {
+      const el = document.getElementById('public-team-carousel');
+      if (el) el.scrollBy({ left: direction * 300, behavior: 'smooth' });
+    };
+    function renderTeamAdminList() {
+      const el = document.getElementById('admin-team-list'); if (!el) return;
+      el.innerHTML = (orgInfo.team || []).map((m) => `<div class="py-3 flex items-center justify-between gap-3"><div class="min-w-0"><div class="font-bold text-sm">${escapeHtml(m.name)}</div><div class="text-xs text-slate-500">${escapeHtml(m.role)}</div></div><div class="flex gap-2 shrink-0"><button type="button" onclick="editTeamMember('${m.id}')" class="text-xs font-bold text-blue-600">Sunting</button><button type="button" onclick="deleteTeamMember('${m.id}')" class="text-xs font-bold text-red-600">Padam</button></div></div>`).join('') || '<p class="py-4 text-xs text-slate-500">Tiada ahli pasukan.</p>';
+    }
+    async function persistOrgExtras(message) {
+      orgInfo.categories = [...CATEGORIES];
+      if (useCloud && db && fbUser) await setDoc(getDocRef('settings', 'organization'), orgInfo);
+      else saveToLocalCache();
+      renderPublicPortal(); renderTeamAdminList(); renderCategoryAdminList();
+      if (message) showToast(message, 'success');
+    }
+    window.addTeamMember = async function() {
+      const name = document.getElementById('team-name').value.trim(), role = document.getElementById('team-role').value.trim(), image = document.getElementById('team-image').value.trim();
+      if (!name || !role) return showToast('Masukkan nama panggilan dan jawatan ahli.', 'error');
+      orgInfo.team = [...(orgInfo.team || []), { id: `team-${Date.now()}`, name, role, image }];
+      document.getElementById('team-name').value = ''; document.getElementById('team-role').value = ''; document.getElementById('team-image').value = '';
+      await persistOrgExtras('Ahli pasukan berjaya ditambah.');
+    };
+    window.editTeamMember = async function(id) {
+      const m = (orgInfo.team || []).find(x => x.id === id); if (!m) return;
+      const name = prompt('Nama panggilan:', m.name); if (name === null) return;
+      const role = prompt('Jawatan:', m.role); if (role === null) return;
+      const image = prompt('URL gambar:', m.image || ''); if (image === null) return;
+      m.name = name.trim(); m.role = role.trim(); m.image = image.trim(); await persistOrgExtras('Profil pasukan dikemas kini.');
+    };
+    window.deleteTeamMember = async function(id) {
+      if (!confirm('Padam ahli pasukan ini?')) return;
+      orgInfo.team = (orgInfo.team || []).filter(x => x.id !== id); await persistOrgExtras('Ahli pasukan dipadam.');
+    };
+    function renderCategoryAdminList() {
+      const el = document.getElementById('admin-category-list'); if (!el) return;
+      el.innerHTML = CATEGORIES.map((cat, i) => `<div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2.5"><span class="text-sm font-semibold">${escapeHtml(cat)}</span><div class="flex gap-3"><button type="button" onclick="editCategory(${i})" class="text-xs font-bold text-blue-600">Sunting</button><button type="button" onclick="deleteCategory(${i})" class="text-xs font-bold text-red-600">Padam</button></div></div>`).join('');
+    }
+    window.addCategory = async function() {
+      const input = document.getElementById('new-category-name'), name = input.value.trim();
+      if (!name) return showToast('Masukkan nama kategori.', 'error');
+      if (CATEGORIES.some(c => c.toLowerCase() === name.toLowerCase())) return showToast('Kategori tersebut sudah wujud.', 'error');
+      CATEGORIES.push(name); input.value = ''; await persistOrgExtras('Kategori berjaya ditambah.');
+    };
+    window.editCategory = async function(index) {
+      const old = CATEGORIES[index], name = prompt('Nama kategori baharu:', old); if (name === null) return;
+      const next = name.trim(); if (!next) return showToast('Nama kategori tidak boleh kosong.', 'error');
+      articles.forEach(a => { if (a.category === old) a.category = next; }); CATEGORIES[index] = next; await persistOrgExtras('Kategori berjaya disunting.');
+    };
+    window.deleteCategory = async function(index) {
+      const name = CATEGORIES[index];
+      if (articles.some(a => a.category === name)) return showToast('Kategori ini masih digunakan oleh berita. Pindahkan atau sunting berita tersebut dahulu.', 'error');
+      if (!confirm(`Padam kategori "${name}"?`)) return; CATEGORIES.splice(index, 1); await persistOrgExtras('Kategori berjaya dipadam.');
+    };
+
     /* ------------------------------------------------------------------- */
     /* SUNTING TENTANG KAMI (ORGANISASI)                                   */
     /* ------------------------------------------------------------------- */
@@ -3132,6 +3233,8 @@
       document.getElementById('org-input-tiktok').value = socials.tiktok || '';
       document.getElementById('org-input-threads').value = socials.threads || '';
       document.getElementById('org-input-telegram').value = socials.telegram || '';
+      renderTeamAdminList();
+      renderCategoryAdminList();
     }
 
     window.saveOrgInfo = async function (event) {
@@ -3148,6 +3251,8 @@
         email: document.getElementById('org-input-email').value.trim(),
         phone: document.getElementById('org-input-phone').value.trim(),
         socialHandle: document.getElementById('org-input-social-handle').value.trim() || '@MCAKK.UMT',
+        categories: [...CATEGORIES],
+        team: Array.isArray(orgInfo.team) ? orgInfo.team : [],
         socials: {
           facebook: document.getElementById('org-input-facebook').value.trim(),
           instagram: document.getElementById('org-input-instagram').value.trim(),
@@ -3160,6 +3265,7 @@
       try {
         if (useCloud && db && fbUser) {
           await setDoc(getDocRef('settings', 'organization'), updatedOrg);
+          orgInfo = updatedOrg;
         } else {
           orgInfo = updatedOrg;
           saveToLocalCache();
