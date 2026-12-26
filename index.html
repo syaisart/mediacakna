@@ -829,7 +829,7 @@
             <div class="text-xs sm:text-sm leading-relaxed">
               <div class="font-bold text-amber-900">Mod Tempatan Aktif (Data Tidak Disegerakkan ke Peranti Lain)</div>
               <p class="mt-1 text-amber-800">
-                Laman ini sedang berjalan di luar awan tanpa konfigurasi pangkalan data. Untuk menyegerakkan berita dan akaun admin ke semua peranti secara masa nyata apabila dihoskan di Netlify/Vercel/GitHub Pages, isikan kunci projek anda pada objek <code class="px-1.5 py-0.5 rounded bg-amber-200/70 font-mono text-xs">CUSTOM_FIREBASE_CONFIG</code> di bahagian atas skrip <code class="px-1.5 py-0.5 rounded bg-amber-200/70 font-mono text-xs">index.html</code>.
+                Laman ini sedang berjalan di luar awan tanpa konfigurasi pangkalan data. Untuk menyegerakkan berita dan akaun admin ke semua peranti secara masa nyata apabila dihoskan di Netlify/Vercel/GitHub Pages, isikan kunci projek anda pada objek <code class="px-1.5 py-0.5 rounded bg-amber-200/70 font-mono text-xs"></code> di bahagian atas skrip <code class="px-1.5 py-0.5 rounded bg-amber-200/70 font-mono text-xs">index.html</code>.
               </p>
             </div>
           </div>
@@ -1366,7 +1366,7 @@
     /* Tampal konfigurasi projek Firebase anda di sini jika anda hos       */
     /* fail index.html ini di luar persekitaran pratinjau.                 */
     /* ------------------------------------------------------------------- */
-    const firebaseConfig = {
+    const CUSTOM_FIREBASE_CONFIG = {
   apiKey: "AIzaSyCXDNeQTxZVQJBP4ASdvl-X6XniJAMLIh4",
   authDomain: "mcakk-5518f.firebaseapp.com",
   databaseURL: "https://mcakk-5518f-default-rtdb.asia-southeast1.firebasedatabase.app",
