@@ -230,9 +230,9 @@
         <div class="flex items-center gap-3">
           <div id="topbar-social-links" class="hidden md:flex items-center gap-2 text-slate-300"></div>
           <span class="hidden md:inline text-slate-700">|</span>
-          <span id="storage-status-badge" class="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-400 font-medium">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            Sistem Aktif
+          <span id="storage-status-badge" class="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            Menyambung Awan...
           </span>
         </div>
       </div>
@@ -641,7 +641,7 @@
       <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-slate-200 px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
         <span id="reader-category" class="px-3 py-1 rounded-full bg-crimson-50 text-crimson-600 text-xs font-bold uppercase tracking-wider"></span>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="openShareModal(currentReaderArticleId)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-crimson-50 hover:bg-crimson-600 text-crimson-600 hover:text-white text-xs font-bold transition">
+          <button type="button" onclick="openShareModal(window._currentReaderArticleId)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-crimson-50 hover:bg-crimson-600 text-crimson-600 hover:text-white text-xs font-bold transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
             </svg>
@@ -816,7 +816,24 @@
       </header>
 
       <!-- Ruang Paparan Admin -->
-      <div class="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto">
+      <div class="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+
+        <!-- Notis Mod Tempatan (Hanya dipaparkan jika hos luaran tanpa konfigurasi Firebase) -->
+        <div id="admin-local-mode-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 sm:p-5 text-amber-950">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-amber-200/80 text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <div class="text-xs sm:text-sm leading-relaxed">
+              <div class="font-bold text-amber-900">Mod Tempatan Aktif (Data Tidak Disegerakkan ke Peranti Lain)</div>
+              <p class="mt-1 text-amber-800">
+                Laman ini sedang berjalan di luar awan tanpa konfigurasi pangkalan data. Untuk menyegerakkan berita dan akaun admin ke semua peranti secara masa nyata apabila dihoskan di Netlify/Vercel/GitHub Pages, isikan kunci projek anda pada objek <code class="px-1.5 py-0.5 rounded bg-amber-200/70 font-mono text-xs">CUSTOM_FIREBASE_CONFIG</code> di bahagian atas skrip <code class="px-1.5 py-0.5 rounded bg-amber-200/70 font-mono text-xs">index.html</code>.
+              </p>
+            </div>
+          </div>
+        </div>
 
         <!-- PAPARAN 1: PAPAN PEMUKA (DASHBOARD) -->
         <section id="admin-view-dashboard" class="space-y-6">
@@ -1004,10 +1021,10 @@
 
                   <!-- Butang Simpan Draf / Terbitkan -->
                   <div class="flex flex-col gap-2.5">
-                    <button type="submit" class="w-full py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-sm font-bold shadow-md transition">
+                    <button type="submit" id="editor-publish-btn" class="w-full py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-sm font-bold shadow-md transition">
                       Terbitkan Berita ke Laman Awam
                     </button>
-                    <button type="button" onclick="saveArticleFromEditor('draft')" class="w-full py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-navy-900 text-xs font-bold transition">
+                    <button type="button" id="editor-draft-btn" onclick="saveArticleFromEditor('draft')" class="w-full py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-navy-900 text-xs font-bold transition">
                       Simpan Sebagai Draf
                     </button>
                   </div>
@@ -1140,7 +1157,7 @@
             </div>
 
             <div class="pt-4 border-t border-slate-200">
-              <button type="submit" class="px-6 py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-sm font-bold shadow-md transition">
+              <button type="submit" id="org-save-btn" class="px-6 py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-sm font-bold shadow-md transition">
                 Simpan Maklumat Organisasi
               </button>
             </div>
@@ -1171,7 +1188,7 @@
                 <label for="new-admin-password" class="block text-xs font-bold text-navy-900 mb-1">Kata Laluan</label>
                 <input type="password" id="new-admin-password" required minlength="6" placeholder="Minimum 6 aksara" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-crimson-600" />
               </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-crimson-600 text-white text-sm font-bold transition">
+              <button type="submit" id="add-admin-submit-btn" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-crimson-600 text-white text-sm font-bold transition">
                 Daftar Admin Baharu
               </button>
             </form>
@@ -1241,7 +1258,7 @@
           />
         </div>
 
-        <button type="submit" class="w-full py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-sm font-bold shadow-md transition">
+        <button type="submit" id="login-submit-btn" class="w-full py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-sm font-bold shadow-md transition">
           Log Masuk ke Panel CMS
         </button>
       </form>
@@ -1287,7 +1304,7 @@
           <label for="share-modal-url" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pautan Artikel</label>
           <div class="flex items-center gap-2">
             <input type="text" id="share-modal-url" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 focus:outline-none" />
-            <button type="button" onclick="shareToPlatform('copy', currentShareArticleId)" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shrink-0 transition">
+            <button type="button" onclick="shareToPlatform('copy', window._currentShareArticleId)" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shrink-0 transition">
               Salin
             </button>
           </div>
@@ -1314,7 +1331,7 @@
         <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
           Batal
         </button>
-        <button type="button" onclick="confirmDeleteArticle()" class="flex-1 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-bold transition">
+        <button type="button" id="confirm-delete-btn" onclick="confirmDeleteArticle()" class="flex-1 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-bold transition">
           Ya, Padam
         </button>
       </div>
@@ -1327,1002 +1344,1299 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none"></div>
 
   <!-- ===================================================================== -->
-  <!-- LOGIK APLIKASI UTAMA (JAVASCRIPT)                                     -->
+  <!-- LOGIK APLIKASI UTAMA (ES MODULE + FIREBASE FIRESTORE SYNC)            -->
   <!-- ===================================================================== -->
-  <script>
-    (function () {
-      'use strict';
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection,
+      getDocs,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-      /* ----------------------------------------------------------------- */
-      /* KONSTANTA & DATA LALAI                                            */
-      /* ----------------------------------------------------------------- */
-      const CATEGORIES = ['Nasional', 'Ekonomi', 'Sukan', 'Teknologi', 'Dunia', 'Hiburan'];
-      const LS_ARTICLES_KEY = 'media_cakna_articles_v1';
-      const LS_ORG_KEY = 'media_cakna_org_v3';
-      const LS_ADMINS_KEY = 'media_cakna_admins_v1';
-      const SS_CURRENT_ADMIN_KEY = 'media_cakna_active_admin';
+    /* ------------------------------------------------------------------- */
+    /* KONFIGURASI FIREBASE TERSUAI (UNTUK HOS LUARAN: NETLIFY/VERCEL/GH)  */
+    /* Tampal konfigurasi projek Firebase anda di sini jika anda hos       */
+    /* fail index.html ini di luar persekitaran pratinjau.                 */
+    /* ------------------------------------------------------------------- */
+    const CUSTOM_FIREBASE_CONFIG = {
+      apiKey: '',
+      authDomain: '',
+      projectId: '',
+      storageBucket: '',
+      messagingSenderId: '',
+      appId: '',
+    };
 
-      const DEFAULT_ADMINS = [
-        {
-          id: 'admin-default-mcakk',
-          name: 'Admin Media Cakna',
-          role: 'Ketua Editor',
-          email: 's78810@ocean.umt.edu.my',
-          password: 'Mediacakna01',
-          protected: true,
-        },
-      ];
+    /* ------------------------------------------------------------------- */
+    /* KONSTANTA & DATA LALAI                                              */
+    /* ------------------------------------------------------------------- */
+    const CATEGORIES = ['Nasional', 'Ekonomi', 'Sukan', 'Teknologi', 'Dunia', 'Hiburan'];
+    const LS_ARTICLES_KEY = 'media_cakna_articles_v1';
+    const LS_ORG_KEY = 'media_cakna_org_v3';
+    const LS_ADMINS_KEY = 'media_cakna_admins_v1';
+    const LS_SEEDED_KEY = 'media_cakna_seeded_v1';
+    const SS_CURRENT_ADMIN_KEY = 'media_cakna_active_admin';
 
-      const DEFAULT_ORG_INFO = {
-        name: 'Media Cakna Kolej Kediaman',
-        description:
-          'Media Cakna Kolej Kediaman (MCAKK) ialah portal media dan berita digital rasmi yang komited menyampaikan liputan semasa, aktiviti komuniti serta laporan yang tepat, seimbang dan berintegriti dalam Bahasa Melayu sejak 2023.',
-        vision:
-          'Menjadi wadah media dan berita digital berbahasa Melayu yang paling dipercayai, cakna dan menjadi rujukan utama warga kolej kediaman serta masyarakat.',
-        mission:
-          'Menyampaikan kewartawanan beretika berteraskan fakta sahih, pantas serta mengangkat suara dan perkembangan warga kolej kediaman.',
-        address:
-          'Pejabat Media Cakna, Kolej Kediaman, Universiti Malaysia Terengganu, Kuala Nerus, Terengganu',
+    const DEFAULT_ADMINS = [
+      {
+        id: 'admin-default-mcakk',
+        name: 'Admin Media Cakna',
+        role: 'Ketua Editor',
         email: 's78810@ocean.umt.edu.my',
-        phone: '+609-668 4100',
-        socialHandle: '@MCAKK.UMT',
-        socials: {
-          facebook: 'https://www.facebook.com/mcakk.umt',
-          instagram: 'https://www.instagram.com/mcakk.umt',
-          tiktok: 'https://www.tiktok.com/@mcakk.umt',
-          threads: 'https://www.threads.net/@mcakk.umt',
-          telegram: 'https://t.me/mcakkumt',
-        },
+        password: 'Mediacakna01',
+        protected: true,
+      },
+    ];
+
+    const DEFAULT_ORG_INFO = {
+      name: 'Media Cakna Kolej Kediaman',
+      description:
+        'Media Cakna Kolej Kediaman (MCAKK) ialah portal media dan berita digital rasmi yang komited menyampaikan liputan semasa, aktiviti komuniti serta laporan yang tepat, seimbang dan berintegriti dalam Bahasa Melayu sejak 2023.',
+      vision:
+        'Menjadi wadah media dan berita digital berbahasa Melayu yang paling dipercayai, cakna dan menjadi rujukan utama warga kolej kediaman serta masyarakat.',
+      mission:
+        'Menyampaikan kewartawanan beretika berteraskan fakta sahih, pantas serta mengangkat suara dan perkembangan warga kolej kediaman.',
+      address:
+        'Pejabat Media Cakna, Kolej Kediaman, Universiti Malaysia Terengganu, Kuala Nerus, Terengganu',
+      email: 's78810@ocean.umt.edu.my',
+      phone: '+609-668 4100',
+      socialHandle: '@MCAKK.UMT',
+      socials: {
+        facebook: 'https://www.facebook.com/mcakk.umt',
+        instagram: 'https://www.instagram.com/mcakk.umt',
+        tiktok: 'https://www.tiktok.com/@mcakk.umt',
+        threads: 'https://www.threads.net/@mcakk.umt',
+        telegram: 'https://t.me/mcakkumt',
+      },
+    };
+
+    const SEED_ARTICLES = [
+      {
+        id: 'art-seed-1',
+        title: 'Kolej Kediaman Lancar Inisiatif Kampus Hijau dan Tenaga Pintar 2026',
+        category: 'Nasional',
+        author: 'Meja Berita Media Cakna',
+        excerpt:
+          'Program kelestarian baharu memfokuskan pengurangan sisa plastik, pengurusan tenaga pintar dan penyertaan aktif penghuni kolej kediaman.',
+        content:
+          '<p><strong>KUALA NERUS:</strong> Kolej Kediaman hari ini melancarkan Inisiatif Kampus Hijau dan Tenaga Pintar 2026 yang menyasarkan pengurangan penggunaan plastik sekali guna sehingga 60 peratus dalam kalangan warga kampus.</p>' +
+          '<p>Inisiatif bersepadu ini melibatkan kerjasama Majlis Perwakilan Pelajar, Jawatankuasa Kolej Kediaman serta sukarelawan Media Cakna bagi memperkukuh kesedaran alam sekitar secara menyeluruh.</p>' +
+          '<h3>Langkah Pelaksanaan Utama</h3>' +
+          '<ul><li>Pemasangan stesen pengisian semula air bertapis di setiap blok kediaman.</li><li>Kempen kitar semula berinsentif melalui aplikasi ganjaran pelajar.</li><li>Pemasangan sensor pencahayaan pintar di ruang guna sama dan laluan utama.</li></ul>' +
+          '<blockquote>"Kelestarian bermula daripada amalan harian kita di kolej kediaman. Perubahan kecil yang dilakukan bersama mampu memberi impak besar kepada masa depan."</blockquote>' +
+          '<p>Program ini turut membuka penyertaan pertandingan inovasi hijau antara blok yang bakal berlangsung sepanjang semester ini.</p>',
+        image: 'https://placehold.co/960x540/0f172a/ffb84d?text=Kampus+Hijau+MCAKK',
+        status: 'published',
+        featured: true,
+        createdAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
+      },
+      {
+        id: 'art-seed-2',
+        title: 'Karnival Keusahawanan Siswa Catat Rekod Jualan Tertinggi Tahun Ini',
+        category: 'Ekonomi',
+        author: 'Farah Nadia',
+        excerpt:
+          'Lebih 45 gerai usahawan muda kampus berjaya menarik ribuan pengunjung setempat dengan pelbagai produk kreatif dan makanan tradisi.',
+        content:
+          '<p><strong>KUALA NERUS:</strong> Karnival Keusahawanan Siswa anjuran warga kolej kediaman mencatat sambutan luar biasa apabila berjaya menghimpunkan lebih 45 usahawan pelajar sepanjang tiga hari penganjuran.</p>' +
+          '<p>Pelbagai produk tempatan termasuk makanan moden, kraf tangan, pakaian dan perkhidmatan digital ditawarkan pada harga berpatutan kepada mahasiswa serta komuniti setempat.</p>' +
+          '<blockquote>"Platform ini memberi pengalaman praktikal kepada pelajar untuk mengurus aliran tunai, pemasaran media sosial dan khidmat pelanggan secara langsung."</blockquote>' +
+          '<p>Pihak penganjur merancang untuk menjadikan karnival ini sebagai acara dwitahunan dengan penyertaan lebih ramai rakan industri tempatan.</p>',
+        image: 'https://placehold.co/960x540/1e293b/f8fafc?text=Keusahawanan+Siswa',
+        status: 'published',
+        featured: false,
+        createdAt: new Date(Date.now() - 8 * 3600 * 1000).toISOString(),
+      },
+      {
+        id: 'art-seed-3',
+        title: 'Pasukan Kolej Kediaman Rangkul Kejuaraan Sukan Antara Blok',
+        category: 'Sukan',
+        author: 'Aiman Hakim',
+        excerpt:
+          'Aksi sengit perlawanan akhir futsal dan bola tampar menyaksikan semangat kesukanan tinggi serta sokongan padu penyokong.',
+        content:
+          '<p><strong>KUALA NERUS:</strong> Kejohanan Sukan Antara Blok Kolej Kediaman melabuhkan tirai dengan penuh gemilang selepas menyaksikan persaingan sengit dalam enam acara utama.</p>' +
+          '<p>Sorakan padu penyokong memenuhi gelanggang utama sejak awal pagi, menyemarakkan lagi suasana harmoni dan perpaduan dalam kalangan penghuni pelbagai fakulti.</p>' +
+          '<p>Kejohanan tahunan ini bukan sahaja mencungkil bakat baharu untuk mewakili universiti, malah menggalakkan gaya hidup sihat dalam kalangan mahasiswa.</p>',
+        image: 'https://placehold.co/960x540/991b1b/ffffff?text=Sukan+Kolej+Kediaman',
+        status: 'published',
+        featured: false,
+        createdAt: new Date(Date.now() - 18 * 3600 * 1000).toISOString(),
+      },
+      {
+        id: 'art-seed-4',
+        title: 'Bengkel Kewartawanan Digital dan Fotografi Media Cakna Tarik Minat Ramai',
+        category: 'Teknologi',
+        author: 'Sidang Editorial MCAKK',
+        excerpt:
+          'Peserta didedahkan dengan teknik penulisan berita pantas, suntingan visual moden serta etika penerbitan media sosial.',
+        content:
+          '<p><strong>KUALA NERUS:</strong> Media Cakna Kolej Kediaman telah menganjurkan Bengkel Kewartawanan Digital dan Fotografi yang disertai lebih 80 pelajar daripada pelbagai program pengajian.</p>' +
+          '<p>Sesi praktikal merangkumi teknik komposisi kamera, penyediaan berita berimpak tinggi serta strategi perkongsian kandungan beretika di platform seperti Instagram, TikTok dan Threads.</p>' +
+          '<p>Peserta terbaik turut ditawarkan peluang menyertai pasukan sukarelawan liputan rasmi bagi program-program utama kolej kediaman.</p>',
+        image: 'https://placehold.co/960x540/0f172a/38bdf8?text=Bengkel+Media+Digital',
+        status: 'published',
+        featured: false,
+        createdAt: new Date(Date.now() - 28 * 3600 * 1000).toISOString(),
+      },
+      {
+        id: 'art-seed-5',
+        title: 'Kerjasama Pertukaran Pelajar Serantau Buka Peluang Penyelidikan Marin',
+        category: 'Dunia',
+        author: 'Nurul Izzah',
+        excerpt:
+          'Program mobiliti antarabangsa menghimpunkan mahasiswa ASEAN bagi perkongsian ilmu pemuliharaan pesisir pantai dan budaya.',
+        content:
+          '<p><strong>KUALA NERUS:</strong> Seramai 30 mahasiswa daripada universiti rakan serantau menyertai program pertukaran akademik selama dua minggu yang memfokuskan penyelidikan kelestarian laut dan pertukaran budaya.</p>' +
+          '<p>Sepanjang program, delegasi luar negara turut menginap di kolej kediaman dan merasai sendiri hospitaliti serta keunikan budaya masyarakat Terengganu.</p>',
+        image: 'https://placehold.co/960x540/0c4a6e/e0f2fe?text=Pertukaran+Serantau',
+        status: 'published',
+        featured: false,
+        createdAt: new Date(Date.now() - 40 * 3600 * 1000).toISOString(),
+      },
+      {
+        id: 'art-seed-6',
+        title: 'Malam Apresiasi Seni dan Puisi Kolej Kediaman Pukau Penonton',
+        category: 'Hiburan',
+        author: 'Syafiq Daniel',
+        excerpt:
+          'Persembahan teater pendek, deklamasi puisi dan muzik akustik menonjolkan bakat kreatif warga kolej kediaman.',
+        content:
+          '<p><strong>KUALA NERUS:</strong> Dewan utama bergema dengan tepukan gemuruh sewaktu penganjuran Malam Apresiasi Seni dan Puisi yang mengangkat tema warisan dan persahabatan kampus.</p>' +
+          '<p>Acara tersebut menjadi ruang santai buat pelajar melepaskan tekanan akademik sambil meraikan kepelbagaian bakat seni persembahan.</p>',
+        image: 'https://placehold.co/960x540/4c1d95/f5f3ff?text=Malam+Apresiasi+Seni',
+        status: 'published',
+        featured: false,
+        createdAt: new Date(Date.now() - 56 * 3600 * 1000).toISOString(),
+      },
+    ];
+
+    /* ------------------------------------------------------------------- */
+    /* KEADAAN APLIKASI & FIREBASE                                         */
+    /* ------------------------------------------------------------------- */
+    let articles = [];
+    let orgInfo = { ...DEFAULT_ORG_INFO, socials: { ...DEFAULT_ORG_INFO.socials } };
+    let admins = JSON.parse(JSON.stringify(DEFAULT_ADMINS));
+    let currentAdmin = null;
+
+    let selectedPublicCategory = 'Semua';
+    let publicSearchQuery = '';
+    let selectedAdminStatus = 'all';
+    let pendingDeleteArticleId = null;
+    let editorImageData = '';
+    let currentAdminView = 'dashboard';
+    let hasHandledInitialHash = false;
+
+    window._currentReaderArticleId = null;
+    window._currentShareArticleId = null;
+
+    // Keadaan Firebase Firestore
+    let db = null;
+    let auth = null;
+    let fbUser = null;
+    let useCloud = false;
+    let useArtifactPath = false;
+    let resolvedAppId = 'default-app-id';
+
+    /* ------------------------------------------------------------------- */
+    /* PEMBANTU LALUAN FIRESTORE                                           */
+    /* ------------------------------------------------------------------- */
+    function getColRef(colName) {
+      if (useArtifactPath) {
+        return collection(db, 'artifacts', resolvedAppId, 'public', 'data', colName);
+      }
+      return collection(db, colName);
+    }
+
+    function getDocRef(colName, docId) {
+      if (useArtifactPath) {
+        return doc(db, 'artifacts', resolvedAppId, 'public', 'data', colName, docId);
+      }
+      return doc(db, colName, docId);
+    }
+
+    function updateStorageBadge(state) {
+      const badge = document.getElementById('storage-status-badge');
+      const localBanner = document.getElementById('admin-local-mode-banner');
+      if (!badge) return;
+
+      if (state === 'connecting') {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 font-medium';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>Menyambung Awan...';
+        if (localBanner) localBanner.classList.add('hidden');
+      } else if (state === 'cloud') {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-400 font-medium';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Awan Aktif (Sync Semua Peranti)';
+        if (localBanner) localBanner.classList.add('hidden');
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-400 font-medium';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Mod Tempatan (Perlu Firebase)';
+        if (localBanner) localBanner.classList.remove('hidden');
+      }
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* LOGO VEKTOR RASMI MEDIA CAKNA KOLEJ KEDIAMAN (EST 2023)             */
+    /* ------------------------------------------------------------------- */
+    function buildMcakkLogoSvg(uid) {
+      return `
+        <svg viewBox="0 0 200 200" class="w-full h-full block" role="img" aria-label="Logo Media Cakna Kolej Kediaman">
+          <defs>
+            <path id="mcakk-top-arc-${uid}" d="M 21,119 A 81,81 0 1,1 179,119" />
+            <path id="mcakk-bot-arc-${uid}" d="M 38,162 A 88,88 0 0,0 162,162" />
+          </defs>
+          <circle cx="100" cy="100" r="98" fill="#1d1d1b" />
+          <circle cx="100" cy="100" r="71" fill="#ffffff" />
+          <text fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="14.2" letter-spacing="0.35">
+            <textPath href="#mcakk-top-arc-${uid}" startOffset="50%" text-anchor="middle">MEDIA CAKNA KOLEJ KEDIAMAN</textPath>
+          </text>
+          <text fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-weight="500" font-size="11.2" letter-spacing="2.2">
+            <textPath href="#mcakk-bot-arc-${uid}" startOffset="50%" text-anchor="middle">EST 2023</textPath>
+          </text>
+          <polygon points="100,159 41,132 100,108 159,132" fill="none" stroke="#1d1d1b" stroke-width="3.6" stroke-linejoin="miter" />
+          <polygon points="62,135 76,142 76,90 62,102" fill="#a3a7aa" />
+          <polygon points="62,96 76,88 76,82 62,90" fill="#a3a7aa" />
+          <polygon points="81,148 92,154 92,59 114,71 114,34 81,53" fill="#ffb84d" />
+          <text x="88.5" y="104" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="7.8" letter-spacing="4.2" text-anchor="middle" transform="rotate(-90 88.5 104)">MCAKK</text>
+          <polygon points="97,156 131,137 131,87 97,68" fill="#1d1d1b" />
+          <g transform="translate(114, 111)">
+            <circle cx="0" cy="0" r="11.5" fill="#ffffff" />
+            <circle cx="0" cy="0" r="9.8" fill="none" stroke="#1d1d1b" stroke-width="1.2" />
+            <polygon points="-2.5,-4.3 2.5,-4.3 5,0 2.5,4.3 -2.5,4.3 -5,0" fill="#1d1d1b" />
+            <line x1="-2.5" y1="-4.3" x2="7.5" y2="-6.5" stroke="#1d1d1b" stroke-width="1.25" />
+            <line x1="2.5" y1="-4.3" x2="9.3" y2="2.6" stroke="#1d1d1b" stroke-width="1.25" />
+            <line x1="5" y1="0" x2="2.2" y2="9.5" stroke="#1d1d1b" stroke-width="1.25" />
+            <line x1="2.5" y1="4.3" x2="-7.5" y2="6.5" stroke="#1d1d1b" stroke-width="1.25" />
+            <line x1="-2.5" y1="4.3" x2="-9.3" y2="-2.6" stroke="#1d1d1b" stroke-width="1.25" />
+            <line x1="-5" y1="0" x2="-2.2" y2="-9.5" stroke="#1d1d1b" stroke-width="1.25" />
+          </g>
+          <polygon points="136,134 150,126 150,114 136,104" fill="#636363" />
+          <polygon points="136,100 150,108 150,113 136,105" fill="#636363" />
+        </svg>
+      `;
+    }
+
+    function renderAllBrandLogos() {
+      const slots = document.querySelectorAll('.brand-logo-slot');
+      slots.forEach((slot, idx) => {
+        slot.innerHTML = buildMcakkLogoSvg(`slot-${idx}`);
+      });
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* IKON MEDIA SOSIAL & KONFIGURASI PERKONGSIAN                         */
+    /* ------------------------------------------------------------------- */
+    const ORG_SOCIAL_ITEMS = [
+      {
+        key: 'facebook',
+        label: 'Facebook',
+        bg: 'bg-[#1877F2] hover:bg-[#1465ce]',
+        icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z"/></svg>',
+      },
+      {
+        key: 'instagram',
+        label: 'Instagram',
+        bg: 'bg-gradient-to-tr from-[#f58529] via-[#dd2a7b] to-[#8134af] hover:opacity-90',
+        icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M7.75 2h8.5A5.75 5.75 0 0122 7.75v8.5A5.75 5.75 0 0116.25 22h-8.5A5.75 5.75 0 012 16.25v-8.5A5.75 5.75 0 017.75 2zm0 2A3.75 3.75 0 004 7.75v8.5A3.75 3.75 0 007.75 20h8.5A3.75 3.75 0 0020 16.25v-8.5A3.75 3.75 0 0016.25 4h-8.5zM12 7a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6zm5.25-2.5a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5z"/></svg>',
+      },
+      {
+        key: 'tiktok',
+        label: 'TikTok',
+        bg: 'bg-slate-900 hover:bg-black',
+        icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/></svg>',
+      },
+      {
+        key: 'threads',
+        label: 'Threads',
+        bg: 'bg-neutral-800 hover:bg-neutral-950',
+        icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 013.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 00-2.215-.221z"/></svg>',
+      },
+      {
+        key: 'telegram',
+        label: 'Telegram',
+        bg: 'bg-[#229ED9] hover:bg-[#1b86ba]',
+        icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.64 6.8l-1.69 7.97c-.13.56-.46.7-.93.44l-2.58-1.9-1.24 1.2c-.14.14-.26.26-.53.26l.19-2.63 4.79-4.33c.21-.18-.05-.29-.32-.1l-5.92 3.73-2.55-.8c-.55-.17-.56-.55.12-.82l9.97-3.84c.46-.17.87.11.69.82z"/></svg>',
+      },
+    ];
+
+    const SHARE_BUTTONS_CONFIG = [
+      {
+        key: 'whatsapp',
+        label: 'WhatsApp',
+        cls: 'bg-[#25D366] hover:bg-[#1ebe5d] text-white',
+        icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.03 2a10 10 0 00-8.66 15l-1.37 5 5.14-1.35A10 10 0 1012.03 2zm5.81 14.12c-.25.7-1.45 1.34-2 1.42-.51.08-1.17.11-1.89-.12-.44-.14-1-.33-1.72-.64-3.02-1.3-5-4.35-5.15-4.55-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38h.59c.19 0 .44-.07.69.53.25.61.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.46.53-.15.15-.31.32-.13.62.18.3.79 1.3 1.7 2.11 1.17 1.04 2.16 1.36 2.46 1.51.3.15.48.13.66-.08.18-.2.76-.88.96-1.19.2-.3.4-.25.68-.15.28.1 1.77.84 2.07.99.3.15.51.23.58.35.08.13.08.73-.17 1.43z"/></svg>',
+      },
+      {
+        key: 'facebook',
+        label: 'Facebook',
+        cls: 'bg-[#1877F2] hover:bg-[#1465ce] text-white',
+        icon: ORG_SOCIAL_ITEMS[0].icon,
+      },
+      {
+        key: 'telegram',
+        label: 'Telegram',
+        cls: 'bg-[#229ED9] hover:bg-[#1b86ba] text-white',
+        icon: ORG_SOCIAL_ITEMS[4].icon,
+      },
+      {
+        key: 'threads',
+        label: 'Threads',
+        cls: 'bg-neutral-900 hover:bg-black text-white',
+        icon: ORG_SOCIAL_ITEMS[3].icon,
+      },
+      {
+        key: 'x',
+        label: 'X / Twitter',
+        cls: 'bg-slate-900 hover:bg-slate-800 text-white',
+        icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+      },
+      {
+        key: 'caption',
+        label: 'IG / TikTok',
+        cls: 'bg-gradient-to-tr from-[#f58529] via-[#dd2a7b] to-[#8134af] hover:opacity-90 text-white',
+        icon: ORG_SOCIAL_ITEMS[1].icon,
+      },
+      {
+        key: 'linkedin',
+        label: 'LinkedIn',
+        cls: 'bg-[#0A66C2] hover:bg-[#08519c] text-white',
+        icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>',
+      },
+      {
+        key: 'copy',
+        label: 'Salin Pautan',
+        cls: 'bg-slate-200 hover:bg-slate-300 text-navy-900',
+        icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>',
+      },
+      {
+        key: 'native',
+        label: 'Kongsi Lain',
+        cls: 'bg-crimson-600 hover:bg-crimson-700 text-white',
+        icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>',
+      },
+    ];
+
+    /* ------------------------------------------------------------------- */
+    /* FUNGSI UTILITI                                                      */
+    /* ------------------------------------------------------------------- */
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getFallbackImage(category) {
+      const label = encodeURIComponent(category || 'Media Cakna');
+      return `https://placehold.co/900x540/0f172a/ffb84d?text=${label}`;
+    }
+
+    function formatMalayDate(isoString, includeDay) {
+      const days = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+      const months = [
+        'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
+        'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember',
+      ];
+      const d = isoString ? new Date(isoString) : new Date();
+      if (Number.isNaN(d.getTime())) return '';
+      const base = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+      return includeDay ? `${days[d.getDay()]}, ${base}` : base;
+    }
+
+    function showToast(message, type) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-crimson-600 text-white',
+        info: 'bg-navy-900 text-white',
       };
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3400);
+    }
 
-      const SEED_ARTICLES = [
-        {
-          id: 'art-seed-1',
-          title: 'Kolej Kediaman Lancar Inisiatif Kampus Hijau dan Tenaga Pintar 2026',
-          category: 'Nasional',
-          author: 'Meja Berita Media Cakna',
-          excerpt:
-            'Program kelestarian baharu memfokuskan pengurangan sisa plastik, pengurusan tenaga pintar dan penyertaan aktif penghuni kolej kediaman.',
-          content:
-            '<p><strong>KUALA NERUS:</strong> Kolej Kediaman hari ini melancarkan Inisiatif Kampus Hijau dan Tenaga Pintar 2026 yang menyasarkan pengurangan penggunaan plastik sekali guna sehingga 60 peratus dalam kalangan warga kampus.</p>' +
-            '<p>Inisiatif bersepadu ini melibatkan kerjasama Majlis Perwakilan Pelajar, Jawatankuasa Kolej Kediaman serta sukarelawan Media Cakna bagi memperkukuh kesedaran alam sekitar secara menyeluruh.</p>' +
-            '<h3>Langkah Pelaksanaan Utama</h3>' +
-            '<ul><li>Pemasangan stesen pengisian semula air bertapis di setiap blok kediaman.</li><li>Kempen kitar semula berinsentif melalui aplikasi ganjaran pelajar.</li><li>Pemasangan sensor pencahayaan pintar di ruang guna sama dan laluan utama.</li></ul>' +
-            '<blockquote>"Kelestarian bermula daripada amalan harian kita di kolej kediaman. Perubahan kecil yang dilakukan bersama mampu memberi impak besar kepada masa depan."</blockquote>' +
-            '<p>Program ini turut membuka penyertaan pertandingan inovasi hijau antara blok yang bakal berlangsung sepanjang semester ini.</p>',
-          image: 'https://placehold.co/960x540/0f172a/ffb84d?text=Kampus+Hijau+MCAKK',
-          status: 'published',
-          featured: true,
-          createdAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
-        },
-        {
-          id: 'art-seed-2',
-          title: 'Karnival Keusahawanan Siswa Catat Rekod Jualan Tertinggi Tahun Ini',
-          category: 'Ekonomi',
-          author: 'Farah Nadia',
-          excerpt:
-            'Lebih 45 gerai usahawan muda kampus berjaya menarik ribuan pengunjung setempat dengan pelbagai produk kreatif dan makanan tradisi.',
-          content:
-            '<p><strong>KUALA NERUS:</strong> Karnival Keusahawanan Siswa anjuran warga kolej kediaman mencatat sambutan luar biasa apabila berjaya menghimpunkan lebih 45 usahawan pelajar sepanjang tiga hari penganjuran.</p>' +
-            '<p>Pelbagai produk tempatan termasuk makanan moden, kraf tangan, pakaian dan perkhidmatan digital ditawarkan pada harga berpatutan kepada mahasiswa serta komuniti setempat.</p>' +
-            '<blockquote>"Platform ini memberi pengalaman praktikal kepada pelajar untuk mengurus aliran tunai, pemasaran media sosial dan khidmat pelanggan secara langsung."</blockquote>' +
-            '<p>Pihak penganjur merancang untuk menjadikan karnival ini sebagai acara dwitahunan dengan penyertaan lebih ramai rakan industri tempatan.</p>',
-          image: 'https://placehold.co/960x540/1e293b/f8fafc?text=Keusahawanan+Siswa',
-          status: 'published',
-          featured: false,
-          createdAt: new Date(Date.now() - 8 * 3600 * 1000).toISOString(),
-        },
-        {
-          id: 'art-seed-3',
-          title: 'Pasukan Kolej Kediaman Rangkul Kejuaraan Sukan Antara Blok',
-          category: 'Sukan',
-          author: 'Aiman Hakim',
-          excerpt:
-            'Aksi sengit perlawanan akhir futsal dan bola tampar menyaksikan semangat kesukanan tinggi serta sokongan padu penyokong.',
-          content:
-            '<p><strong>KUALA NERUS:</strong> Kejohanan Sukan Antara Blok Kolej Kediaman melabuhkan tirai dengan penuh gemilang selepas menyaksikan persaingan sengit dalam enam acara utama.</p>' +
-            '<p>Sorakan padu penyokong memenuhi gelanggang utama sejak awal pagi, menyemarakkan lagi suasana harmoni dan perpaduan dalam kalangan penghuni pelbagai fakulti.</p>' +
-            '<p>Kejohanan tahunan ini bukan sahaja mencungkil bakat baharu untuk mewakili universiti, malah menggalakkan gaya hidup sihat dalam kalangan mahasiswa.</p>',
-          image: 'https://placehold.co/960x540/991b1b/ffffff?text=Sukan+Kolej+Kediaman',
-          status: 'published',
-          featured: false,
-          createdAt: new Date(Date.now() - 18 * 3600 * 1000).toISOString(),
-        },
-        {
-          id: 'art-seed-4',
-          title: 'Bengkel Kewartawanan Digital dan Fotografi Media Cakna Tarik Minat Ramai',
-          category: 'Teknologi',
-          author: 'Sidang Editorial MCAKK',
-          excerpt:
-            'Peserta didedahkan dengan teknik penulisan berita pantas, suntingan visual moden serta etika penerbitan media sosial.',
-          content:
-            '<p><strong>KUALA NERUS:</strong> Media Cakna Kolej Kediaman telah menganjurkan Bengkel Kewartawanan Digital dan Fotografi yang disertai lebih 80 pelajar daripada pelbagai program pengajian.</p>' +
-            '<p>Sesi praktikal merangkumi teknik komposisi kamera, penyediaan berita berimpak tinggi serta strategi perkongsian kandungan beretika di platform seperti Instagram, TikTok dan Threads.</p>' +
-            '<p>Peserta terbaik turut ditawarkan peluang menyertai pasukan sukarelawan liputan rasmi bagi program-program utama kolej kediaman.</p>',
-          image: 'https://placehold.co/960x540/0f172a/38bdf8?text=Bengkel+Media+Digital',
-          status: 'published',
-          featured: false,
-          createdAt: new Date(Date.now() - 28 * 3600 * 1000).toISOString(),
-        },
-        {
-          id: 'art-seed-5',
-          title: 'Kerjasama Pertukaran Pelajar Serantau Buka Peluang Penyelidikan Marin',
-          category: 'Dunia',
-          author: 'Nurul Izzah',
-          excerpt:
-            'Program mobiliti antarabangsa menghimpunkan mahasiswa ASEAN bagi perkongsian ilmu pemuliharaan pesisir pantai dan budaya.',
-          content:
-            '<p><strong>KUALA NERUS:</strong> Seramai 30 mahasiswa daripada universiti rakan serantau menyertai program pertukaran akademik selama dua minggu yang memfokuskan penyelidikan kelestarian laut dan pertukaran budaya.</p>' +
-            '<p>Sepanjang program, delegasi luar negara turut menginap di kolej kediaman dan merasai sendiri hospitaliti serta keunikan budaya masyarakat Terengganu.</p>',
-          image: 'https://placehold.co/960x540/0c4a6e/e0f2fe?text=Pertukaran+Serantau',
-          status: 'published',
-          featured: false,
-          createdAt: new Date(Date.now() - 40 * 3600 * 1000).toISOString(),
-        },
-        {
-          id: 'art-seed-6',
-          title: 'Malam Apresiasi Seni dan Puisi Kolej Kediaman Pukau Penonton',
-          category: 'Hiburan',
-          author: 'Syafiq Daniel',
-          excerpt:
-            'Persembahan teater pendek, deklamasi puisi dan muzik akustik menonjolkan bakat kreatif warga kolej kediaman.',
-          content:
-            '<p><strong>KUALA NERUS:</strong> Dewan utama bergema dengan tepukan gemuruh sewaktu penganjuran Malam Apresiasi Seni dan Puisi yang mengangkat tema warisan dan persahabatan kampus.</p>' +
-            '<p>Acara tersebut menjadi ruang santai buat pelajar melepaskan tekanan akademik sambil meraikan kepelbagaian bakat seni persembahan.</p>',
-          image: 'https://placehold.co/960x540/4c1d95/f5f3ff?text=Malam+Apresiasi+Seni',
-          status: 'published',
-          featured: false,
-          createdAt: new Date(Date.now() - 56 * 3600 * 1000).toISOString(),
-        },
-      ];
+    function ensureProtectedAdminInArray(list) {
+      const result = Array.isArray(list) ? [...list] : [];
+      DEFAULT_ADMINS.forEach((def) => {
+        const exists = result.some((a) => (a.email || '').trim().toLowerCase() === def.email.toLowerCase());
+        if (!exists) {
+          result.unshift({ ...def });
+        }
+      });
+      return result;
+    }
 
-      /* ----------------------------------------------------------------- */
-      /* KEADAAN APLIKASI (STATE)                                          */
-      /* ----------------------------------------------------------------- */
-      let articles = [];
-      let orgInfo = {};
-      let admins = [];
-      let currentAdmin = null;
-
-      let selectedPublicCategory = 'Semua';
-      let publicSearchQuery = '';
-      let selectedAdminStatus = 'all';
-      let currentReaderArticleId = null;
-      let currentShareArticleId = null;
-      let pendingDeleteArticleId = null;
-      let editorImageData = '';
-
-      /* ----------------------------------------------------------------- */
-      /* LOGO VEKTOR RASMI MEDIA CAKNA KOLEJ KEDIAMAN (EST 2023)           */
-      /* ----------------------------------------------------------------- */
-      function buildMcakkLogoSvg(uid) {
-        return `
-          <svg viewBox="0 0 200 200" class="w-full h-full block" role="img" aria-label="Logo Media Cakna Kolej Kediaman">
-            <defs>
-              <path id="mcakk-top-arc-${uid}" d="M 21,119 A 81,81 0 1,1 179,119" />
-              <path id="mcakk-bot-arc-${uid}" d="M 38,162 A 88,88 0 0,0 162,162" />
-            </defs>
-            <circle cx="100" cy="100" r="98" fill="#1d1d1b" />
-            <circle cx="100" cy="100" r="71" fill="#ffffff" />
-            <text fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="14.2" letter-spacing="0.35">
-              <textPath href="#mcakk-top-arc-${uid}" startOffset="50%" text-anchor="middle">MEDIA CAKNA KOLEJ KEDIAMAN</textPath>
-            </text>
-            <text fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-weight="500" font-size="11.2" letter-spacing="2.2">
-              <textPath href="#mcakk-bot-arc-${uid}" startOffset="50%" text-anchor="middle">EST 2023</textPath>
-            </text>
-            <polygon points="100,159 41,132 100,108 159,132" fill="none" stroke="#1d1d1b" stroke-width="3.6" stroke-linejoin="miter" />
-            <polygon points="62,135 76,142 76,90 62,102" fill="#a3a7aa" />
-            <polygon points="62,96 76,88 76,82 62,90" fill="#a3a7aa" />
-            <polygon points="81,148 92,154 92,59 114,71 114,34 81,53" fill="#ffb84d" />
-            <text x="88.5" y="104" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="7.8" letter-spacing="4.2" text-anchor="middle" transform="rotate(-90 88.5 104)">MCAKK</text>
-            <polygon points="97,156 131,137 131,87 97,68" fill="#1d1d1b" />
-            <g transform="translate(114, 111)">
-              <circle cx="0" cy="0" r="11.5" fill="#ffffff" />
-              <circle cx="0" cy="0" r="9.8" fill="none" stroke="#1d1d1b" stroke-width="1.2" />
-              <polygon points="-2.5,-4.3 2.5,-4.3 5,0 2.5,4.3 -2.5,4.3 -5,0" fill="#1d1d1b" />
-              <line x1="-2.5" y1="-4.3" x2="7.5" y2="-6.5" stroke="#1d1d1b" stroke-width="1.25" />
-              <line x1="2.5" y1="-4.3" x2="9.3" y2="2.6" stroke="#1d1d1b" stroke-width="1.25" />
-              <line x1="5" y1="0" x2="2.2" y2="9.5" stroke="#1d1d1b" stroke-width="1.25" />
-              <line x1="2.5" y1="4.3" x2="-7.5" y2="6.5" stroke="#1d1d1b" stroke-width="1.25" />
-              <line x1="-2.5" y1="4.3" x2="-9.3" y2="-2.6" stroke="#1d1d1b" stroke-width="1.25" />
-              <line x1="-5" y1="0" x2="-2.2" y2="-9.5" stroke="#1d1d1b" stroke-width="1.25" />
-            </g>
-            <polygon points="136,134 150,126 150,114 136,104" fill="#636363" />
-            <polygon points="136,100 150,108 150,113 136,105" fill="#636363" />
-          </svg>
-        `;
-      }
-
-      function renderAllBrandLogos() {
-        const slots = document.querySelectorAll('.brand-logo-slot');
-        slots.forEach((slot, idx) => {
-          slot.innerHTML = buildMcakkLogoSvg(`slot-${idx}`);
-        });
-      }
-
-      /* ----------------------------------------------------------------- */
-      /* IKON MEDIA SOSIAL & KONFIGURASI PERKONGSIAN                       */
-      /* ----------------------------------------------------------------- */
-      const ORG_SOCIAL_ITEMS = [
-        {
-          key: 'facebook',
-          label: 'Facebook',
-          bg: 'bg-[#1877F2] hover:bg-[#1465ce]',
-          icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z"/></svg>',
-        },
-        {
-          key: 'instagram',
-          label: 'Instagram',
-          bg: 'bg-gradient-to-tr from-[#f58529] via-[#dd2a7b] to-[#8134af] hover:opacity-90',
-          icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M7.75 2h8.5A5.75 5.75 0 0122 7.75v8.5A5.75 5.75 0 0116.25 22h-8.5A5.75 5.75 0 012 16.25v-8.5A5.75 5.75 0 017.75 2zm0 2A3.75 3.75 0 004 7.75v8.5A3.75 3.75 0 007.75 20h8.5A3.75 3.75 0 0020 16.25v-8.5A3.75 3.75 0 0016.25 4h-8.5zM12 7a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6zm5.25-2.5a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5z"/></svg>',
-        },
-        {
-          key: 'tiktok',
-          label: 'TikTok',
-          bg: 'bg-slate-900 hover:bg-black',
-          icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/></svg>',
-        },
-        {
-          key: 'threads',
-          label: 'Threads',
-          bg: 'bg-neutral-800 hover:bg-neutral-950',
-          icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 013.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 00-2.215-.221z"/></svg>',
-        },
-        {
-          key: 'telegram',
-          label: 'Telegram',
-          bg: 'bg-[#229ED9] hover:bg-[#1b86ba]',
-          icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.64 6.8l-1.69 7.97c-.13.56-.46.7-.93.44l-2.58-1.9-1.24 1.2c-.14.14-.26.26-.53.26l.19-2.63 4.79-4.33c.21-.18-.05-.29-.32-.1l-5.92 3.73-2.55-.8c-.55-.17-.56-.55.12-.82l9.97-3.84c.46-.17.87.11.69.82z"/></svg>',
-        },
-      ];
-
-      const SHARE_BUTTONS_CONFIG = [
-        {
-          key: 'whatsapp',
-          label: 'WhatsApp',
-          cls: 'bg-[#25D366] hover:bg-[#1ebe5d] text-white',
-          icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.03 2a10 10 0 00-8.66 15l-1.37 5 5.14-1.35A10 10 0 1012.03 2zm5.81 14.12c-.25.7-1.45 1.34-2 1.42-.51.08-1.17.11-1.89-.12-.44-.14-1-.33-1.72-.64-3.02-1.3-5-4.35-5.15-4.55-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38h.59c.19 0 .44-.07.69.53.25.61.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.46.53-.15.15-.31.32-.13.62.18.3.79 1.3 1.7 2.11 1.17 1.04 2.16 1.36 2.46 1.51.3.15.48.13.66-.08.18-.2.76-.88.96-1.19.2-.3.4-.25.68-.15.28.1 1.77.84 2.07.99.3.15.51.23.58.35.08.13.08.73-.17 1.43z"/></svg>',
-        },
-        {
-          key: 'facebook',
-          label: 'Facebook',
-          cls: 'bg-[#1877F2] hover:bg-[#1465ce] text-white',
-          icon: ORG_SOCIAL_ITEMS[0].icon,
-        },
-        {
-          key: 'telegram',
-          label: 'Telegram',
-          cls: 'bg-[#229ED9] hover:bg-[#1b86ba] text-white',
-          icon: ORG_SOCIAL_ITEMS[4].icon,
-        },
-        {
-          key: 'threads',
-          label: 'Threads',
-          cls: 'bg-neutral-900 hover:bg-black text-white',
-          icon: ORG_SOCIAL_ITEMS[3].icon,
-        },
-        {
-          key: 'x',
-          label: 'X / Twitter',
-          cls: 'bg-slate-900 hover:bg-slate-800 text-white',
-          icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
-        },
-        {
-          key: 'caption',
-          label: 'IG / TikTok',
-          cls: 'bg-gradient-to-tr from-[#f58529] via-[#dd2a7b] to-[#8134af] hover:opacity-90 text-white',
-          icon: ORG_SOCIAL_ITEMS[1].icon,
-        },
-        {
-          key: 'linkedin',
-          label: 'LinkedIn',
-          cls: 'bg-[#0A66C2] hover:bg-[#08519c] text-white',
-          icon: '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>',
-        },
-        {
-          key: 'copy',
-          label: 'Salin Pautan',
-          cls: 'bg-slate-200 hover:bg-slate-300 text-navy-900',
-          icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>',
-        },
-        {
-          key: 'native',
-          label: 'Kongsi Lain',
-          cls: 'bg-crimson-600 hover:bg-crimson-700 text-white',
-          icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>',
-        },
-      ];
-
-      /* ----------------------------------------------------------------- */
-      /* FUNGSI UTILITI                                                    */
-      /* ----------------------------------------------------------------- */
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function getFallbackImage(category) {
-        const label = encodeURIComponent(category || 'Media Cakna');
-        return `https://placehold.co/900x540/0f172a/ffb84d?text=${label}`;
-      }
-
-      function formatMalayDate(isoString, includeDay) {
-        const days = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
-        const months = [
-          'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
-          'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember',
-        ];
-        const d = isoString ? new Date(isoString) : new Date();
-        if (Number.isNaN(d.getTime())) return '';
-        const base = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
-        return includeDay ? `${days[d.getDay()]}, ${base}` : base;
-      }
-
-      function showToast(message, type) {
-        const container = document.getElementById('toast-container');
-        if (!container) return;
-        const colors = {
-          success: 'bg-emerald-600 text-white',
-          error: 'bg-crimson-600 text-white',
-          info: 'bg-navy-900 text-white',
-        };
-        const el = document.createElement('div');
-        el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
-        el.innerHTML = `<span>${escapeHtml(message)}</span>`;
-        container.appendChild(el);
-        setTimeout(() => {
-          el.style.opacity = '0';
-          el.style.transition = 'opacity 0.25s ease';
-          setTimeout(() => el.remove(), 260);
-        }, 3400);
-      }
-
-      /* ----------------------------------------------------------------- */
-      /* STORAN TEMPATAN (LOCALSTORAGE)                                    */
-      /* ----------------------------------------------------------------- */
-      function loadFromLocalCache() {
-        try {
-          const rawArticles = localStorage.getItem(LS_ARTICLES_KEY);
-          const parsed = rawArticles ? JSON.parse(rawArticles) : null;
-          articles = Array.isArray(parsed) && parsed.length > 0 ? parsed : JSON.parse(JSON.stringify(SEED_ARTICLES));
-        } catch (err) {
+    /* ------------------------------------------------------------------- */
+    /* SANDARAN STORAN TEMPATAN (JIKA TIADA FIREBASE)                      */
+    /* ------------------------------------------------------------------- */
+    function loadFromLocalCache() {
+      try {
+        const isSeeded = localStorage.getItem(LS_SEEDED_KEY) === 'true';
+        const rawArticles = localStorage.getItem(LS_ARTICLES_KEY);
+        if (rawArticles !== null) {
+          const parsed = JSON.parse(rawArticles);
+          articles = Array.isArray(parsed) ? parsed : [];
+          if (!isSeeded) localStorage.setItem(LS_SEEDED_KEY, 'true');
+        } else if (!isSeeded) {
           articles = JSON.parse(JSON.stringify(SEED_ARTICLES));
+          localStorage.setItem(LS_ARTICLES_KEY, JSON.stringify(articles));
+          localStorage.setItem(LS_SEEDED_KEY, 'true');
+        } else {
+          articles = [];
+        }
+      } catch (err) {
+        articles = [];
+      }
+
+      try {
+        const rawOrg = localStorage.getItem(LS_ORG_KEY);
+        if (rawOrg) {
+          const parsedOrg = JSON.parse(rawOrg);
+          orgInfo = {
+            ...DEFAULT_ORG_INFO,
+            ...parsedOrg,
+            socials: { ...DEFAULT_ORG_INFO.socials, ...(parsedOrg.socials || {}) },
+          };
+        } else {
+          orgInfo = { ...DEFAULT_ORG_INFO, socials: { ...DEFAULT_ORG_INFO.socials } };
+        }
+      } catch (err) {
+        orgInfo = { ...DEFAULT_ORG_INFO, socials: { ...DEFAULT_ORG_INFO.socials } };
+      }
+
+      try {
+        const rawAdmins = localStorage.getItem(LS_ADMINS_KEY);
+        const parsedAdmins = rawAdmins ? JSON.parse(rawAdmins) : [];
+        admins = ensureProtectedAdminInArray(parsedAdmins);
+      } catch (err) {
+        admins = JSON.parse(JSON.stringify(DEFAULT_ADMINS));
+      }
+    }
+
+    function saveToLocalCache() {
+      try {
+        localStorage.setItem(LS_ARTICLES_KEY, JSON.stringify(articles));
+        localStorage.setItem(LS_ORG_KEY, JSON.stringify(orgInfo));
+        localStorage.setItem(LS_ADMINS_KEY, JSON.stringify(admins));
+        localStorage.setItem(LS_SEEDED_KEY, 'true');
+        return true;
+      } catch (err) {
+        showToast('Ruang storan pelayar penuh. Gunakan gambar bersaiz kecil atau pautan URL.', 'error');
+        return false;
+      }
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* INISIALISASI FIREBASE FIRESTORE & PENYEGERAKAN MASA NYATA           */
+    /* ------------------------------------------------------------------- */
+    async function initCloudSync() {
+      updateStorageBadge('connecting');
+
+      let activeConfig = null;
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          activeConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          useArtifactPath = true;
+          resolvedAppId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'default-app-id';
+        } catch (err) {
+          console.error('Ralat menghurai __firebase_config:', err);
+        }
+      } else if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
+        activeConfig = CUSTOM_FIREBASE_CONFIG;
+        useArtifactPath = false;
+      }
+
+      if (!activeConfig) {
+        // Tiada konfigurasi Firebase — guna mod tempatan
+        useCloud = false;
+        loadFromLocalCache();
+        updateStorageBadge('local');
+        refreshAllViews();
+        checkInitialSharedArticleHash();
+        return;
+      }
+
+      try {
+        const app = initializeApp(activeConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // WAJIB: Sahkan identiti pengguna dahulu sebelum sebarang operasi Firestore
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          fbUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          fbUser = cred.user;
         }
 
-        try {
-          const rawOrg = localStorage.getItem(LS_ORG_KEY);
-          if (rawOrg) {
-            const parsedOrg = JSON.parse(rawOrg);
+        if (!fbUser) {
+          throw new Error('Gagal mengesahkan sesi awan.');
+        }
+
+        useCloud = true;
+
+        // Semaian awal satu kali sahaja (tiada semaian semula jika artikel dipadam)
+        await ensureCloudSeedData();
+
+        // Langgan perubahan masa nyata (onSnapshot) untuk Artikel, Admin & Organisasi
+        subscribeToCloudData();
+
+        updateStorageBadge('cloud');
+      } catch (err) {
+        console.error('Gagal menyambung ke Firebase Firestore:', err);
+        useCloud = false;
+        loadFromLocalCache();
+        updateStorageBadge('local');
+        refreshAllViews();
+        checkInitialSharedArticleHash();
+      }
+    }
+
+    async function ensureCloudSeedData() {
+      if (!db || !fbUser) return;
+
+      // 1. Pastikan akaun admin lalai wujud tanpa menimpa admin lain
+      const defaultAdmin = DEFAULT_ADMINS[0];
+      const defAdminRef = getDocRef('admins', defaultAdmin.id);
+      const defAdminSnap = await getDoc(defAdminRef);
+      if (!defAdminSnap.exists()) {
+        await setDoc(defAdminRef, { ...defaultAdmin, email: defaultAdmin.email.toLowerCase() });
+      }
+
+      // 2. Semak penanda semaian (settings/meta)
+      const metaRef = getDocRef('settings', 'meta');
+      const metaSnap = await getDoc(metaRef);
+      const alreadySeeded = metaSnap.exists() && metaSnap.data()?.seeded === true;
+
+      if (!alreadySeeded) {
+        // Semak sama ada koleksi artikel sudah mempunyai data
+        const existingArticlesSnap = await getDocs(getColRef('articles'));
+        if (existingArticlesSnap.empty) {
+          await Promise.all(
+            SEED_ARTICLES.map((art) => setDoc(getDocRef('articles', art.id), art))
+          );
+        }
+
+        // Pastikan maklumat organisasi lalai wujud
+        const orgRef = getDocRef('settings', 'organization');
+        const orgSnap = await getDoc(orgRef);
+        if (!orgSnap.exists()) {
+          await setDoc(orgRef, DEFAULT_ORG_INFO);
+        }
+
+        // Tandakan telah disemai secara kekal supaya artikel yang dipadam tidak muncul semula
+        await setDoc(metaRef, { seeded: true, seededAt: new Date().toISOString() }, { merge: true });
+      }
+    }
+
+    function subscribeToCloudData() {
+      if (!db || !fbUser) return;
+
+      // Langgan Artikel secara masa nyata
+      onSnapshot(
+        getColRef('articles'),
+        (snapshot) => {
+          articles = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          refreshAllViews();
+          checkInitialSharedArticleHash();
+        },
+        (err) => {
+          console.error('Ralat onSnapshot artikel:', err);
+          showToast('Gangguan penyegerakan senarai berita awan.', 'error');
+        }
+      );
+
+      // Langgan Akaun Admin secara masa nyata
+      onSnapshot(
+        getColRef('admins'),
+        (snapshot) => {
+          const cloudAdmins = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          admins = ensureProtectedAdminInArray(cloudAdmins);
+          if (currentAdmin && currentAdminView === 'admins') {
+            renderAdminUsersList();
+          }
+        },
+        (err) => {
+          console.error('Ralat onSnapshot admin:', err);
+        }
+      );
+
+      // Langgan Maklumat Organisasi secara masa nyata
+      onSnapshot(
+        getDocRef('settings', 'organization'),
+        (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
             orgInfo = {
               ...DEFAULT_ORG_INFO,
-              ...parsedOrg,
-              socials: { ...DEFAULT_ORG_INFO.socials, ...(parsedOrg.socials || {}) },
+              ...data,
+              socials: { ...DEFAULT_ORG_INFO.socials, ...(data.socials || {}) },
             };
           } else {
             orgInfo = { ...DEFAULT_ORG_INFO, socials: { ...DEFAULT_ORG_INFO.socials } };
           }
-        } catch (err) {
-          orgInfo = { ...DEFAULT_ORG_INFO, socials: { ...DEFAULT_ORG_INFO.socials } };
+          renderPublicPortal();
+          if (currentAdmin && currentAdminView === 'org') {
+            populateOrgForm();
+          }
+        },
+        (err) => {
+          console.error('Ralat onSnapshot organisasi:', err);
         }
+      );
+    }
 
-        try {
-          const rawAdmins = localStorage.getItem(LS_ADMINS_KEY);
-          const parsedAdmins = rawAdmins ? JSON.parse(rawAdmins) : [];
-          admins = Array.isArray(parsedAdmins) ? parsedAdmins : [];
-          // Pastikan akaun admin lalai sentiasa wujud
-          DEFAULT_ADMINS.forEach((def) => {
-            const exists = admins.some((a) => a.email.toLowerCase() === def.email.toLowerCase());
-            if (!exists) {
-              admins.unshift({ ...def });
-            }
-          });
-        } catch (err) {
-          admins = JSON.parse(JSON.stringify(DEFAULT_ADMINS));
-        }
+    function refreshAllViews() {
+      renderPublicPortal();
+      if (currentAdmin) {
+        if (currentAdminView === 'dashboard') renderAdminDashboard();
+        if (currentAdminView === 'posts') renderAdminPostsTable();
+        if (currentAdminView === 'admins') renderAdminUsersList();
       }
+    }
 
-      function saveToLocalCache() {
-        try {
-          localStorage.setItem(LS_ARTICLES_KEY, JSON.stringify(articles));
-          localStorage.setItem(LS_ORG_KEY, JSON.stringify(orgInfo));
-          localStorage.setItem(LS_ADMINS_KEY, JSON.stringify(admins));
-          return true;
-        } catch (err) {
-          showToast('Ruang storan pelayar penuh. Gunakan gambar bersaiz kecil atau pautan URL.', 'error');
-          return false;
+    function checkInitialSharedArticleHash() {
+      if (hasHandledInitialHash) return;
+      try {
+        const hash = window.location.hash || '';
+        const params = new URLSearchParams(window.location.search);
+        let sharedId = params.get('berita');
+        if (!sharedId && hash.startsWith('#berita=')) {
+          sharedId = decodeURIComponent(hash.slice('#berita='.length));
         }
-      }
-
-      /* ----------------------------------------------------------------- */
-      /* PAPARAN ANTARAMUKA AWAM                                           */
-      /* ----------------------------------------------------------------- */
-      function getPublishedArticles() {
-        return articles
-          .filter((a) => a.status === 'published')
-          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      }
-
-      function renderTicker(published) {
-        const track = document.getElementById('news-ticker-track');
-        if (!track) return;
-        const items = published.slice(0, 6);
-        if (items.length === 0) {
-          track.innerHTML = '<span>Selamat datang ke Portal Media Cakna Kolej Kediaman.</span>';
-          return;
+        if (sharedId && articles.some((a) => a.id === sharedId && a.status === 'published')) {
+          hasHandledInitialHash = true;
+          window.openArticleReader(sharedId);
         }
-        const chunk = items
-          .map(
-            (art) => `
-            <button type="button" onclick="openArticleReader('${art.id}')" class="inline-flex items-center gap-2 mr-8 hover:underline cursor-pointer">
-              <span class="px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-bold uppercase">${escapeHtml(art.category)}</span>
-              <span>${escapeHtml(art.title)}</span>
-            </button>
-          `
-          )
-          .join('');
-        track.innerHTML = chunk + chunk;
+      } catch (e) { /* abaikan */ }
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* PAPARAN ANTARAMUKA AWAM                                             */
+    /* ------------------------------------------------------------------- */
+    function getPublishedArticles() {
+      return articles
+        .filter((a) => a.status === 'published')
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }
+
+    function renderTicker(published) {
+      const track = document.getElementById('news-ticker-track');
+      if (!track) return;
+      const items = published.slice(0, 6);
+      if (items.length === 0) {
+        track.innerHTML = '<span>Selamat datang ke Portal Media Cakna Kolej Kediaman.</span>';
+        return;
       }
+      const chunk = items
+        .map(
+          (art) => `
+          <button type="button" onclick="openArticleReader('${art.id}')" class="inline-flex items-center gap-2 mr-8 hover:underline cursor-pointer">
+            <span class="px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-bold uppercase">${escapeHtml(art.category)}</span>
+            <span>${escapeHtml(art.title)}</span>
+          </button>
+        `
+        )
+        .join('');
+      track.innerHTML = chunk + chunk;
+    }
 
-      function renderHeroSection(published) {
-        const container = document.getElementById('hero-news-section');
-        if (!container) return;
+    function renderHeroSection(published) {
+      const container = document.getElementById('hero-news-section');
+      if (!container) return;
 
-        if (published.length === 0) {
-          container.innerHTML = `
-            <div class="lg:col-span-12 bg-white rounded-2xl border border-slate-200 p-10 text-center">
-              <p class="text-slate-500 text-sm">Belum ada berita diterbitkan buat masa ini.</p>
-            </div>
-          `;
-          return;
-        }
-
-        const mainHero = published.find((a) => a.featured) || published[0];
-        const secondaryStories = published.filter((a) => a.id !== mainHero.id).slice(0, 3);
-
-        const mainHtml = `
-          <div onclick="openArticleReader('${mainHero.id}')" class="lg:col-span-7 group cursor-pointer bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition flex flex-col">
-            <div class="relative h-64 sm:h-80 overflow-hidden bg-slate-200">
-              <img
-                src="${mainHero.image || getFallbackImage(mainHero.category)}"
-                onerror="this.src='${getFallbackImage(mainHero.category)}'"
-                alt="${escapeHtml(mainHero.title)}"
-                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-              />
-              <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-crimson-600 text-white text-xs font-bold uppercase tracking-wider shadow">
-                ${escapeHtml(mainHero.category)}
-              </span>
-            </div>
-            <div class="p-6 flex-1 flex flex-col">
-              <div class="flex items-center gap-2 text-xs text-slate-500 mb-2">
-                <span class="font-semibold text-navy-900">${escapeHtml(mainHero.author || 'Meja Berita')}</span>
-                <span>&bull;</span>
-                <span>${formatMalayDate(mainHero.createdAt)}</span>
-              </div>
-              <h2 class="font-serif text-xl sm:text-2xl font-black text-navy-900 group-hover:text-crimson-600 transition leading-snug">
-                ${escapeHtml(mainHero.title)}
-              </h2>
-              <p class="text-sm text-slate-600 mt-3 line-clamp-3 leading-relaxed flex-1">
-                ${escapeHtml(mainHero.excerpt)}
-              </p>
-              <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                <span class="inline-flex items-center gap-1.5 text-sm font-bold text-crimson-600 group-hover:gap-2.5 transition-all">
-                  Baca Selengkapnya
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
-                </span>
-                <button type="button" onclick="event.stopPropagation(); openShareModal('${mainHero.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-crimson-600 text-slate-700 hover:text-white text-xs font-semibold transition" title="Kongsi berita ini">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                  </svg>
-                  Kongsi
-                </button>
-              </div>
-            </div>
+      if (published.length === 0) {
+        container.innerHTML = `
+          <div class="lg:col-span-12 bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <p class="text-slate-500 text-sm">Belum ada berita diterbitkan buat masa ini.</p>
           </div>
         `;
+        return;
+      }
 
-        const sideHtml = `
-          <div class="lg:col-span-5 flex flex-col gap-4">
-            ${secondaryStories
-              .map(
-                (art) => `
-                <div onclick="openArticleReader('${art.id}')" class="group cursor-pointer bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 transition flex gap-4 items-center flex-1">
-                  <div class="w-28 h-24 sm:w-32 sm:h-28 rounded-xl overflow-hidden bg-slate-200 shrink-0">
-                    <img
-                      src="${art.image || getFallbackImage(art.category)}"
-                      onerror="this.src='${getFallbackImage(art.category)}'"
-                      alt="${escapeHtml(art.title)}"
-                      class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                    />
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-crimson-600 mb-1">${escapeHtml(art.category)}</span>
-                    <h3 class="font-serif font-bold text-sm sm:text-base text-navy-900 group-hover:text-crimson-600 transition line-clamp-2 leading-snug">
-                      ${escapeHtml(art.title)}
-                    </h3>
-                    <div class="flex items-center justify-between gap-2 mt-2">
-                      <span class="text-xs text-slate-500">${formatMalayDate(art.createdAt)}</span>
-                      <button type="button" onclick="event.stopPropagation(); openShareModal('${art.id}')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-crimson-600 text-slate-600 hover:text-white text-[11px] font-semibold transition" title="Kongsi berita">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                        </svg>
-                        Kongsi
-                      </button>
-                    </div>
+      const mainHero = published.find((a) => a.featured) || published[0];
+      const secondaryStories = published.filter((a) => a.id !== mainHero.id).slice(0, 3);
+
+      const mainHtml = `
+        <div onclick="openArticleReader('${mainHero.id}')" class="lg:col-span-7 group cursor-pointer bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition flex flex-col">
+          <div class="relative h-64 sm:h-80 overflow-hidden bg-slate-200">
+            <img
+              src="${mainHero.image || getFallbackImage(mainHero.category)}"
+              onerror="this.src='${getFallbackImage(mainHero.category)}'"
+              alt="${escapeHtml(mainHero.title)}"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+            />
+            <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-crimson-600 text-white text-xs font-bold uppercase tracking-wider shadow">
+              ${escapeHtml(mainHero.category)}
+            </span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <div class="flex items-center gap-2 text-xs text-slate-500 mb-2">
+              <span class="font-semibold text-navy-900">${escapeHtml(mainHero.author || 'Meja Berita')}</span>
+              <span>&bull;</span>
+              <span>${formatMalayDate(mainHero.createdAt)}</span>
+            </div>
+            <h2 class="font-serif text-xl sm:text-2xl font-black text-navy-900 group-hover:text-crimson-600 transition leading-snug">
+              ${escapeHtml(mainHero.title)}
+            </h2>
+            <p class="text-sm text-slate-600 mt-3 line-clamp-3 leading-relaxed flex-1">
+              ${escapeHtml(mainHero.excerpt)}
+            </p>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+              <span class="inline-flex items-center gap-1.5 text-sm font-bold text-crimson-600 group-hover:gap-2.5 transition-all">
+                Baca Selengkapnya
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </span>
+              <button type="button" onclick="event.stopPropagation(); openShareModal('${mainHero.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-crimson-600 text-slate-700 hover:text-white text-xs font-semibold transition" title="Kongsi berita ini">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+                Kongsi
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const sideHtml = `
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          ${secondaryStories
+            .map(
+              (art) => `
+              <div onclick="openArticleReader('${art.id}')" class="group cursor-pointer bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 transition flex gap-4 items-center flex-1">
+                <div class="w-28 h-24 sm:w-32 sm:h-28 rounded-xl overflow-hidden bg-slate-200 shrink-0">
+                  <img
+                    src="${art.image || getFallbackImage(art.category)}"
+                    onerror="this.src='${getFallbackImage(art.category)}'"
+                    alt="${escapeHtml(art.title)}"
+                    class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-crimson-600 mb-1">${escapeHtml(art.category)}</span>
+                  <h3 class="font-serif font-bold text-sm sm:text-base text-navy-900 group-hover:text-crimson-600 transition line-clamp-2 leading-snug">
+                    ${escapeHtml(art.title)}
+                  </h3>
+                  <div class="flex items-center justify-between gap-2 mt-2">
+                    <span class="text-xs text-slate-500">${formatMalayDate(art.createdAt)}</span>
+                    <button type="button" onclick="event.stopPropagation(); openShareModal('${art.id}')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-crimson-600 text-slate-600 hover:text-white text-[11px] font-semibold transition" title="Kongsi berita">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                      </svg>
+                      Kongsi
+                    </button>
                   </div>
                 </div>
-              `
-              )
-              .join('')}
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+
+      container.innerHTML = mainHtml + sideHtml;
+    }
+
+    function buildNewsCardHtml(art) {
+      return `
+        <article onclick="openArticleReader('${art.id}')" class="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-lg transition flex flex-col">
+          <div class="relative h-48 overflow-hidden bg-slate-200">
+            <img
+              src="${art.image || getFallbackImage(art.category)}"
+              onerror="this.src='${getFallbackImage(art.category)}'"
+              alt="${escapeHtml(art.title)}"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+            />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-navy-900/85 text-white text-[11px] font-bold uppercase tracking-wider">
+              ${escapeHtml(art.category)}
+            </span>
           </div>
-        `;
-
-        container.innerHTML = mainHtml + sideHtml;
-      }
-
-      function buildNewsCardHtml(art) {
-        return `
-          <article onclick="openArticleReader('${art.id}')" class="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-lg transition flex flex-col">
-            <div class="relative h-48 overflow-hidden bg-slate-200">
-              <img
-                src="${art.image || getFallbackImage(art.category)}"
-                onerror="this.src='${getFallbackImage(art.category)}'"
-                alt="${escapeHtml(art.title)}"
-                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-              />
-              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-navy-900/85 text-white text-[11px] font-bold uppercase tracking-wider">
-                ${escapeHtml(art.category)}
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-center gap-2 text-xs text-slate-500 mb-2">
+              <span class="font-semibold text-navy-900 truncate">${escapeHtml(art.author || 'Meja Berita')}</span>
+              <span>&bull;</span>
+              <span class="shrink-0">${formatMalayDate(art.createdAt)}</span>
+            </div>
+            <h3 class="font-serif font-bold text-base sm:text-lg text-navy-900 group-hover:text-crimson-600 transition line-clamp-2 leading-snug">
+              ${escapeHtml(art.title)}
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2.5 line-clamp-3 leading-relaxed flex-1">
+              ${escapeHtml(art.excerpt)}
+            </p>
+            <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-crimson-600 group-hover:gap-2 transition-all">
+                Baca Selengkapnya
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
               </span>
-            </div>
-            <div class="p-5 flex-1 flex flex-col">
-              <div class="flex items-center gap-2 text-xs text-slate-500 mb-2">
-                <span class="font-semibold text-navy-900 truncate">${escapeHtml(art.author || 'Meja Berita')}</span>
-                <span>&bull;</span>
-                <span class="shrink-0">${formatMalayDate(art.createdAt)}</span>
-              </div>
-              <h3 class="font-serif font-bold text-base sm:text-lg text-navy-900 group-hover:text-crimson-600 transition line-clamp-2 leading-snug">
-                ${escapeHtml(art.title)}
-              </h3>
-              <p class="text-xs sm:text-sm text-slate-600 mt-2.5 line-clamp-3 leading-relaxed flex-1">
-                ${escapeHtml(art.excerpt)}
-              </p>
-              <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-crimson-600 group-hover:gap-2 transition-all">
-                  Baca Selengkapnya
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                </span>
-                <button type="button" onclick="event.stopPropagation(); openShareModal('${art.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-crimson-600 text-slate-600 hover:text-white text-xs font-semibold transition" title="Kongsi ke media sosial">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                  </svg>
-                  Kongsi
-                </button>
-              </div>
-            </div>
-          </article>
-        `;
-      }
-
-      function renderLatestNews(published) {
-        const grid = document.getElementById('latest-news-grid');
-        if (!grid) return;
-        const latest = published.slice(0, 6);
-        grid.innerHTML = latest.map(buildNewsCardHtml).join('');
-      }
-
-      function renderCategoryPills(published) {
-        const container = document.getElementById('category-pills-container');
-        if (!container) return;
-        const allCats = ['Semua', ...CATEGORIES];
-        container.innerHTML = allCats
-          .map((cat) => {
-            const count = cat === 'Semua' ? published.length : published.filter((a) => a.category === cat).length;
-            const active = selectedPublicCategory === cat;
-            const cls = active
-              ? 'bg-crimson-600 text-white shadow-md border-crimson-600'
-              : 'bg-white text-slate-700 border-slate-200 hover:border-navy-900 hover:text-navy-900';
-            return `
-              <button type="button" onclick="selectPublicCategory('${cat}')" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition ${cls}">
-                <span>${escapeHtml(cat)}</span>
-                <span class="text-[11px] px-1.5 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${count}</span>
+              <button type="button" onclick="event.stopPropagation(); openShareModal('${art.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-crimson-600 text-slate-600 hover:text-white text-xs font-semibold transition" title="Kongsi ke media sosial">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+                Kongsi
               </button>
-            `;
-          })
-          .join('');
-      }
-
-      function renderCategoricalNews(published) {
-        const grid = document.getElementById('categorical-news-grid');
-        const empty = document.getElementById('categorical-empty-state');
-        if (!grid || !empty) return;
-
-        const q = publicSearchQuery.trim().toLowerCase();
-        const filtered = published.filter((art) => {
-          const matchCat = selectedPublicCategory === 'Semua' || art.category === selectedPublicCategory;
-          const matchSearch =
-            !q ||
-            art.title.toLowerCase().includes(q) ||
-            art.excerpt.toLowerCase().includes(q) ||
-            art.category.toLowerCase().includes(q) ||
-            (art.author || '').toLowerCase().includes(q);
-          return matchCat && matchSearch;
-        });
-
-        const banner = document.getElementById('search-results-banner');
-        const bannerText = document.getElementById('search-results-text');
-        if (q) {
-          banner.classList.remove('hidden');
-          bannerText.textContent = `Menunjukkan ${filtered.length} keputusan bagi carian "${publicSearchQuery}" dalam kategori ${selectedPublicCategory}.`;
-        } else {
-          banner.classList.add('hidden');
-        }
-
-        if (filtered.length === 0) {
-          grid.innerHTML = '';
-          empty.classList.remove('hidden');
-        } else {
-          empty.classList.add('hidden');
-          grid.innerHTML = filtered.map(buildNewsCardHtml).join('');
-        }
-      }
-
-      function renderOrgPublicSection(publishedCount) {
-        document.getElementById('org-public-name').textContent = orgInfo.name;
-        document.getElementById('org-public-desc').textContent = orgInfo.description;
-        document.getElementById('org-public-vision').textContent = orgInfo.vision;
-        document.getElementById('org-public-mission').textContent = orgInfo.mission;
-        document.getElementById('org-public-address').textContent = orgInfo.address;
-        document.getElementById('org-public-email').textContent = orgInfo.email;
-        document.getElementById('org-public-phone').textContent = orgInfo.phone;
-        document.getElementById('org-stat-articles').textContent = `${publishedCount}+`;
-
-        const handle = orgInfo.socialHandle || '@MCAKK.UMT';
-        const socials = { ...DEFAULT_ORG_INFO.socials, ...(orgInfo.socials || {}) };
-
-        const handleEl = document.getElementById('org-public-social-handle');
-        if (handleEl) handleEl.textContent = handle;
-
-        const topbarEl = document.getElementById('topbar-social-links');
-        if (topbarEl) {
-          const iconsHtml = ORG_SOCIAL_ITEMS.filter((item) => socials[item.key])
-            .map(
-              (item) => `
-              <a href="${escapeHtml(socials[item.key])}" target="_blank" rel="noopener noreferrer" title="${item.label} ${escapeHtml(handle)}" class="hover:text-white transition">
-                ${item.icon}
-              </a>
-            `
-            )
-            .join('');
-          topbarEl.innerHTML = `${iconsHtml}<span class="text-[11px] font-bold tracking-wide text-white ml-1">${escapeHtml(handle)}</span>`;
-        }
-
-        const orgSocEl = document.getElementById('org-public-socials');
-        if (orgSocEl) {
-          orgSocEl.innerHTML = ORG_SOCIAL_ITEMS.filter((item) => socials[item.key])
-            .map(
-              (item) => `
-              <a href="${escapeHtml(socials[item.key])}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-white text-xs font-semibold shadow-sm transition ${item.bg}">
-                ${item.icon}
-                <span>${item.label}</span>
-              </a>
-            `
-            )
-            .join('');
-        }
-
-        const footerSocEl = document.getElementById('footer-social-links');
-        if (footerSocEl) {
-          footerSocEl.innerHTML = `
-            <div class="inline-flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl">
-              <div class="flex items-center gap-1.5">
-                ${ORG_SOCIAL_ITEMS.filter((item) => socials[item.key])
-                  .map(
-                    (item) => `
-                    <a href="${escapeHtml(socials[item.key])}" target="_blank" rel="noopener noreferrer" title="${item.label} ${escapeHtml(handle)}" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-crimson-600 text-white flex items-center justify-center transition">
-                      ${item.icon}
-                    </a>
-                  `
-                  )
-                  .join('')}
-              </div>
-              <span class="text-xs font-extrabold tracking-wide text-white pl-1">${escapeHtml(handle)}</span>
             </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderLatestNews(published) {
+      const grid = document.getElementById('latest-news-grid');
+      if (!grid) return;
+      const latest = published.slice(0, 6);
+      if (latest.length === 0) {
+        grid.innerHTML = '<div class="sm:col-span-2 lg:col-span-3 text-center py-8 text-sm text-slate-500">Tiada berita terkini buat masa ini.</div>';
+        return;
+      }
+      grid.innerHTML = latest.map(buildNewsCardHtml).join('');
+    }
+
+    function renderCategoryPills(published) {
+      const container = document.getElementById('category-pills-container');
+      if (!container) return;
+      const allCats = ['Semua', ...CATEGORIES];
+      container.innerHTML = allCats
+        .map((cat) => {
+          const count = cat === 'Semua' ? published.length : published.filter((a) => a.category === cat).length;
+          const active = selectedPublicCategory === cat;
+          const cls = active
+            ? 'bg-crimson-600 text-white shadow-md border-crimson-600'
+            : 'bg-white text-slate-700 border-slate-200 hover:border-navy-900 hover:text-navy-900';
+          return `
+            <button type="button" onclick="selectPublicCategory('${cat}')" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition ${cls}">
+              <span>${escapeHtml(cat)}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${count}</span>
+            </button>
           `;
-        }
+        })
+        .join('');
+    }
+
+    function renderCategoricalNews(published) {
+      const grid = document.getElementById('categorical-news-grid');
+      const empty = document.getElementById('categorical-empty-state');
+      if (!grid || !empty) return;
+
+      const q = publicSearchQuery.trim().toLowerCase();
+      const filtered = published.filter((art) => {
+        const matchCat = selectedPublicCategory === 'Semua' || art.category === selectedPublicCategory;
+        const matchSearch =
+          !q ||
+          (art.title || '').toLowerCase().includes(q) ||
+          (art.excerpt || '').toLowerCase().includes(q) ||
+          (art.category || '').toLowerCase().includes(q) ||
+          (art.author || '').toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      const banner = document.getElementById('search-results-banner');
+      const bannerText = document.getElementById('search-results-text');
+      if (q) {
+        banner.classList.remove('hidden');
+        bannerText.textContent = `Menunjukkan ${filtered.length} keputusan bagi carian "${publicSearchQuery}" dalam kategori ${selectedPublicCategory}.`;
+      } else {
+        banner.classList.add('hidden');
       }
 
-      function renderPublicPortal() {
-        const published = getPublishedArticles();
-        renderTicker(published);
-        renderHeroSection(published);
-        renderLatestNews(published);
-        renderCategoryPills(published);
-        renderCategoricalNews(published);
-        renderOrgPublicSection(published.length);
-
-        const btnText = document.getElementById('header-admin-btn-text');
-        if (btnText) {
-          btnText.textContent = currentAdmin ? 'Panel Admin' : 'Log Masuk Admin';
-        }
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = filtered.map(buildNewsCardHtml).join('');
       }
+    }
 
-      /* ----------------------------------------------------------------- */
-      /* PEMBACA ARTIKEL PENUH & PERKONGSIAN MEDIA SOSIAL                  */
-      /* ----------------------------------------------------------------- */
-      function getArticleShareUrl(articleId) {
-        const base = window.location.href.split('#')[0];
-        return `${base}#berita=${encodeURIComponent(articleId)}`;
-      }
+    function renderOrgPublicSection(publishedCount) {
+      document.getElementById('org-public-name').textContent = orgInfo.name;
+      document.getElementById('org-public-desc').textContent = orgInfo.description;
+      document.getElementById('org-public-vision').textContent = orgInfo.vision;
+      document.getElementById('org-public-mission').textContent = orgInfo.mission;
+      document.getElementById('org-public-address').textContent = orgInfo.address;
+      document.getElementById('org-public-email').textContent = orgInfo.email;
+      document.getElementById('org-public-phone').textContent = orgInfo.phone;
+      document.getElementById('org-stat-articles').textContent = `${publishedCount}+`;
 
-      function copyTextToClipboard(text, successMessage) {
-        const tempInput = document.createElement('textarea');
-        tempInput.value = text;
-        tempInput.setAttribute('readonly', '');
-        tempInput.style.position = 'fixed';
-        tempInput.style.left = '-9999px';
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        try {
-          document.execCommand('copy');
-          showToast(successMessage, 'success');
-        } catch (err) {
-          showToast('Tidak dapat menyalin secara automatik. Sila salin secara manual.', 'error');
-        }
-        document.body.removeChild(tempInput);
-      }
+      const handle = orgInfo.socialHandle || '@MCAKK.UMT';
+      const socials = { ...DEFAULT_ORG_INFO.socials, ...(orgInfo.socials || {}) };
 
-      function renderReaderShareBar(art) {
-        const container = document.getElementById('reader-share-bar');
-        if (!container || !art) return;
-        container.innerHTML = SHARE_BUTTONS_CONFIG.map(
-          (btn) => `
-          <button type="button" onclick="shareToPlatform('${btn.key}', '${art.id}')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition ${btn.cls}">
-            ${btn.icon}
-            <span>${btn.label}</span>
-          </button>
-        `
-        ).join('');
-      }
+      const handleEl = document.getElementById('org-public-social-handle');
+      if (handleEl) handleEl.textContent = handle;
 
-      window.openArticleReader = function (articleId) {
-        const art = articles.find((a) => a.id === articleId);
-        if (!art) return;
-        currentReaderArticleId = articleId;
-
-        document.getElementById('reader-category').textContent = art.category;
-        document.getElementById('reader-title').textContent = art.title;
-        document.getElementById('reader-author').textContent = art.author || 'Meja Berita Media Cakna';
-        document.getElementById('reader-date').textContent = formatMalayDate(art.createdAt, true);
-        document.getElementById('reader-excerpt').textContent = art.excerpt;
-
-        const img = document.getElementById('reader-image');
-        img.src = art.image || getFallbackImage(art.category);
-        img.alt = art.title;
-        img.onerror = () => {
-          img.src = getFallbackImage(art.category);
-        };
-
-        document.getElementById('reader-content').innerHTML = art.content || `<p>${escapeHtml(art.excerpt)}</p>`;
-        renderReaderShareBar(art);
-
-        try {
-          window.history.replaceState(null, '', `#berita=${encodeURIComponent(art.id)}`);
-        } catch (e) { /* abaikan */ }
-
-        const related = getPublishedArticles()
-          .filter((a) => a.id !== art.id)
-          .slice(0, 2);
-        const relatedGrid = document.getElementById('reader-related-grid');
-        relatedGrid.innerHTML = related
+      const topbarEl = document.getElementById('topbar-social-links');
+      if (topbarEl) {
+        const iconsHtml = ORG_SOCIAL_ITEMS.filter((item) => socials[item.key])
           .map(
-            (rel) => `
-            <div onclick="openArticleReader('${rel.id}')" class="cursor-pointer group flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-crimson-600 transition">
-              <img src="${rel.image || getFallbackImage(rel.category)}" onerror="this.src='${getFallbackImage(rel.category)}'" alt="${escapeHtml(rel.title)}" class="w-20 h-16 rounded-lg object-cover shrink-0 bg-slate-100" />
-              <div class="min-w-0">
-                <span class="text-[10px] font-bold uppercase text-crimson-600">${escapeHtml(rel.category)}</span>
-                <h4 class="font-serif font-bold text-xs sm:text-sm text-navy-900 group-hover:text-crimson-600 line-clamp-2 leading-snug">${escapeHtml(rel.title)}</h4>
-              </div>
-            </div>
+            (item) => `
+            <a href="${escapeHtml(socials[item.key])}" target="_blank" rel="noopener noreferrer" title="${item.label} ${escapeHtml(handle)}" class="hover:text-white transition">
+              ${item.icon}
+            </a>
           `
           )
           .join('');
+        topbarEl.innerHTML = `${iconsHtml}<span class="text-[11px] font-bold tracking-wide text-white ml-1">${escapeHtml(handle)}</span>`;
+      }
 
-        const modal = document.getElementById('article-reader-modal');
-        modal.classList.remove('hidden');
-        modal.scrollTop = 0;
-        document.body.classList.add('overflow-hidden');
+      const orgSocEl = document.getElementById('org-public-socials');
+      if (orgSocEl) {
+        orgSocEl.innerHTML = ORG_SOCIAL_ITEMS.filter((item) => socials[item.key])
+          .map(
+            (item) => `
+            <a href="${escapeHtml(socials[item.key])}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-white text-xs font-semibold shadow-sm transition ${item.bg}">
+              ${item.icon}
+              <span>${item.label}</span>
+            </a>
+          `
+          )
+          .join('');
+      }
+
+      const footerSocEl = document.getElementById('footer-social-links');
+      if (footerSocEl) {
+        footerSocEl.innerHTML = `
+          <div class="inline-flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl">
+            <div class="flex items-center gap-1.5">
+              ${ORG_SOCIAL_ITEMS.filter((item) => socials[item.key])
+                .map(
+                  (item) => `
+                  <a href="${escapeHtml(socials[item.key])}" target="_blank" rel="noopener noreferrer" title="${item.label} ${escapeHtml(handle)}" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-crimson-600 text-white flex items-center justify-center transition">
+                    ${item.icon}
+                  </a>
+                `
+                )
+                .join('')}
+            </div>
+            <span class="text-xs font-extrabold tracking-wide text-white pl-1">${escapeHtml(handle)}</span>
+          </div>
+        `;
+      }
+    }
+
+    function renderPublicPortal() {
+      const published = getPublishedArticles();
+      renderTicker(published);
+      renderHeroSection(published);
+      renderLatestNews(published);
+      renderCategoryPills(published);
+      renderCategoricalNews(published);
+      renderOrgPublicSection(published.length);
+
+      const btnText = document.getElementById('header-admin-btn-text');
+      if (btnText) {
+        btnText.textContent = currentAdmin ? 'Panel Admin' : 'Log Masuk Admin';
+      }
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* PEMBACA ARTIKEL PENUH & PERKONGSIAN MEDIA SOSIAL                    */
+    /* ------------------------------------------------------------------- */
+    function getArticleShareUrl(articleId) {
+      const base = window.location.href.split('#')[0];
+      return `${base}#berita=${encodeURIComponent(articleId)}`;
+    }
+
+    function copyTextToClipboard(text, successMessage) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.setAttribute('readonly', '');
+      tempInput.style.position = 'fixed';
+      tempInput.style.left = '-9999px';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMessage, 'success');
+      } catch (err) {
+        showToast('Tidak dapat menyalin secara automatik. Sila salin secara manual.', 'error');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function renderReaderShareBar(art) {
+      const container = document.getElementById('reader-share-bar');
+      if (!container || !art) return;
+      container.innerHTML = SHARE_BUTTONS_CONFIG.map(
+        (btn) => `
+        <button type="button" onclick="shareToPlatform('${btn.key}', '${art.id}')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition ${btn.cls}">
+          ${btn.icon}
+          <span>${btn.label}</span>
+        </button>
+      `
+      ).join('');
+    }
+
+    window.openArticleReader = function (articleId) {
+      const art = articles.find((a) => a.id === articleId);
+      if (!art) return;
+      window._currentReaderArticleId = articleId;
+
+      document.getElementById('reader-category').textContent = art.category;
+      document.getElementById('reader-title').textContent = art.title;
+      document.getElementById('reader-author').textContent = art.author || 'Meja Berita Media Cakna';
+      document.getElementById('reader-date').textContent = formatMalayDate(art.createdAt, true);
+      document.getElementById('reader-excerpt').textContent = art.excerpt;
+
+      const img = document.getElementById('reader-image');
+      img.src = art.image || getFallbackImage(art.category);
+      img.alt = art.title;
+      img.onerror = () => {
+        img.src = getFallbackImage(art.category);
       };
 
-      window.closeArticleReader = function () {
-        document.getElementById('article-reader-modal').classList.add('hidden');
-        document.body.classList.remove('overflow-hidden');
-        try {
-          if (window.location.hash && window.location.hash.startsWith('#berita=')) {
-            window.history.replaceState(null, '', window.location.pathname + window.location.search);
-          }
-        } catch (e) { /* abaikan */ }
-      };
+      document.getElementById('reader-content').innerHTML = art.content || `<p>${escapeHtml(art.excerpt)}</p>`;
+      renderReaderShareBar(art);
 
-      window.openShareModal = function (articleId) {
-        const art = articles.find((a) => a.id === articleId);
-        if (!art) return;
-        currentShareArticleId = articleId;
+      try {
+        window.history.replaceState(null, '', `#berita=${encodeURIComponent(art.id)}`);
+      } catch (e) { /* abaikan */ }
 
-        const imgEl = document.getElementById('share-modal-img');
-        imgEl.src = art.image || getFallbackImage(art.category);
-        imgEl.onerror = () => {
-          imgEl.src = getFallbackImage(art.category);
-        };
-
-        document.getElementById('share-modal-cat').textContent = art.category;
-        document.getElementById('share-modal-title').textContent = art.title;
-        document.getElementById('share-modal-url').value = getArticleShareUrl(art.id);
-
-        const grid = document.getElementById('share-modal-platforms');
-        grid.innerHTML = SHARE_BUTTONS_CONFIG.map(
-          (btn) => `
-          <button type="button" onclick="shareToPlatform('${btn.key}', '${art.id}')" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold shadow-sm transition ${btn.cls}">
-            ${btn.icon}
-            <span>${btn.label}</span>
-          </button>
+      const related = getPublishedArticles()
+        .filter((a) => a.id !== art.id)
+        .slice(0, 2);
+      const relatedGrid = document.getElementById('reader-related-grid');
+      relatedGrid.innerHTML = related
+        .map(
+          (rel) => `
+          <div onclick="openArticleReader('${rel.id}')" class="cursor-pointer group flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-crimson-600 transition">
+            <img src="${rel.image || getFallbackImage(rel.category)}" onerror="this.src='${getFallbackImage(rel.category)}'" alt="${escapeHtml(rel.title)}" class="w-20 h-16 rounded-lg object-cover shrink-0 bg-slate-100" />
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase text-crimson-600">${escapeHtml(rel.category)}</span>
+              <h4 class="font-serif font-bold text-xs sm:text-sm text-navy-900 group-hover:text-crimson-600 line-clamp-2 leading-snug">${escapeHtml(rel.title)}</h4>
+            </div>
+          </div>
         `
-        ).join('');
+        )
+        .join('');
 
-        document.getElementById('share-article-modal').classList.remove('hidden');
+      const modal = document.getElementById('article-reader-modal');
+      modal.classList.remove('hidden');
+      modal.scrollTop = 0;
+      document.body.classList.add('overflow-hidden');
+    };
+
+    window.closeArticleReader = function () {
+      document.getElementById('article-reader-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      try {
+        if (window.location.hash && window.location.hash.startsWith('#berita=')) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch (e) { /* abaikan */ }
+    };
+
+    window.openShareModal = function (articleId) {
+      const art = articles.find((a) => a.id === articleId);
+      if (!art) return;
+      window._currentShareArticleId = articleId;
+
+      const imgEl = document.getElementById('share-modal-img');
+      imgEl.src = art.image || getFallbackImage(art.category);
+      imgEl.onerror = () => {
+        imgEl.src = getFallbackImage(art.category);
       };
 
-      window.closeShareModal = function () {
-        document.getElementById('share-article-modal').classList.add('hidden');
-      };
+      document.getElementById('share-modal-cat').textContent = art.category;
+      document.getElementById('share-modal-title').textContent = art.title;
+      document.getElementById('share-modal-url').value = getArticleShareUrl(art.id);
 
-      window.shareToPlatform = async function (platform, articleId) {
-        const art = articles.find((a) => a.id === articleId);
-        if (!art) return;
+      const grid = document.getElementById('share-modal-platforms');
+      grid.innerHTML = SHARE_BUTTONS_CONFIG.map(
+        (btn) => `
+        <button type="button" onclick="shareToPlatform('${btn.key}', '${art.id}')" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold shadow-sm transition ${btn.cls}">
+          ${btn.icon}
+          <span>${btn.label}</span>
+        </button>
+      `
+      ).join('');
 
-        const url = getArticleShareUrl(art.id);
-        const handle = orgInfo.socialHandle || '@MCAKK.UMT';
-        const title = art.title;
-        const summary = `${title}\n\nBaca laporan penuh di ${orgInfo.name} (${handle}):\n${url}`;
+      document.getElementById('share-article-modal').classList.remove('hidden');
+    };
 
-        const encodedUrl = encodeURIComponent(url);
-        const encodedTitle = encodeURIComponent(`${title} — ${orgInfo.name} (${handle})`);
-        const encodedSummary = encodeURIComponent(summary);
+    window.closeShareModal = function () {
+      document.getElementById('share-article-modal').classList.add('hidden');
+    };
 
-        if (platform === 'whatsapp') {
-          window.open(`https://wa.me/?text=${encodedSummary}`, '_blank', 'noopener,noreferrer');
-          return;
-        }
-        if (platform === 'facebook') {
-          window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedTitle}`, '_blank', 'noopener,noreferrer');
-          return;
-        }
-        if (platform === 'telegram') {
-          window.open(`https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`, '_blank', 'noopener,noreferrer');
-          return;
-        }
-        if (platform === 'threads') {
-          window.open(`https://www.threads.net/intent/post?text=${encodedSummary}`, '_blank', 'noopener,noreferrer');
-          return;
-        }
-        if (platform === 'x') {
-          window.open(`https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`, '_blank', 'noopener,noreferrer');
-          return;
-        }
-        if (platform === 'linkedin') {
-          window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`, '_blank', 'noopener,noreferrer');
-          return;
-        }
-        if (platform === 'caption') {
-          const caption = `${title}\n\n${art.excerpt}\n\nBaca selengkapnya: ${url}\n\n#MediaCaknaKolejKediaman #MCAKK ${handle}`;
-          copyTextToClipboard(caption, 'Kapsyen & pautan disalin! Tampal terus di Instagram atau TikTok anda.');
-          return;
-        }
-        if (platform === 'copy') {
-          copyTextToClipboard(url, 'Pautan berita telah disalin ke papan keratan!');
-          return;
-        }
-        if (platform === 'native') {
-          if (navigator.share) {
-            try {
-              await navigator.share({
-                title: `${title} — ${orgInfo.name}`,
-                text: `${art.excerpt} (${handle})`,
-                url,
-              });
-              return;
-            } catch (err) {
-              if (err && err.name === 'AbortError') return;
-            }
+    window.shareToPlatform = async function (platform, articleId) {
+      const art = articles.find((a) => a.id === articleId);
+      if (!art) return;
+
+      const url = getArticleShareUrl(art.id);
+      const handle = orgInfo.socialHandle || '@MCAKK.UMT';
+      const title = art.title;
+      const summary = `${title}\n\nBaca laporan penuh di ${orgInfo.name} (${handle}):\n${url}`;
+
+      const encodedUrl = encodeURIComponent(url);
+      const encodedTitle = encodeURIComponent(`${title} — ${orgInfo.name} (${handle})`);
+      const encodedSummary = encodeURIComponent(summary);
+
+      if (platform === 'whatsapp') {
+        window.open(`https://wa.me/?text=${encodedSummary}`, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (platform === 'facebook') {
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedTitle}`, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (platform === 'telegram') {
+        window.open(`https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (platform === 'threads') {
+        window.open(`https://www.threads.net/intent/post?text=${encodedSummary}`, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (platform === 'x') {
+        window.open(`https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (platform === 'linkedin') {
+        window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (platform === 'caption') {
+        const caption = `${title}\n\n${art.excerpt}\n\nBaca selengkapnya: ${url}\n\n#MediaCaknaKolejKediaman #MCAKK ${handle}`;
+        copyTextToClipboard(caption, 'Kapsyen & pautan disalin! Tampal terus di Instagram atau TikTok anda.');
+        return;
+      }
+      if (platform === 'copy') {
+        copyTextToClipboard(url, 'Pautan berita telah disalin ke papan keratan!');
+        return;
+      }
+      if (platform === 'native') {
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: `${title} — ${orgInfo.name}`,
+              text: `${art.excerpt} (${handle})`,
+              url,
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
           }
-          copyTextToClipboard(summary, 'Teks & pautan berita disalin untuk dikongsi ke mana-mana aplikasi!');
         }
-      };
+        copyTextToClipboard(summary, 'Teks & pautan berita disalin untuk dikongsi ke mana-mana aplikasi!');
+      }
+    };
 
-      /* ----------------------------------------------------------------- */
-      /* NAVIGASI AWAM & CARIAN                                            */
-      /* ----------------------------------------------------------------- */
-      window.navigatePublicSection = function (sectionId) {
-        const el = document.getElementById(sectionId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    /* ------------------------------------------------------------------- */
+    /* NAVIGASI AWAM & CARIAN                                              */
+    /* ------------------------------------------------------------------- */
+    window.navigatePublicSection = function (sectionId) {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    window.toggleMobileMenu = function (forceState) {
+      const menu = document.getElementById('mobile-nav-menu');
+      if (!menu) return;
+      if (typeof forceState === 'boolean') {
+        menu.classList.toggle('hidden', !forceState);
+      } else {
+        menu.classList.toggle('hidden');
+      }
+    };
+
+    window.selectPublicCategory = function (category) {
+      selectedPublicCategory = category;
+      renderPublicPortal();
+    };
+
+    window.handlePublicSearch = function (query) {
+      publicSearchQuery = query || '';
+      const desktopInput = document.getElementById('public-search-input');
+      const mobileInput = document.getElementById('mobile-search-input');
+      if (desktopInput && desktopInput.value !== publicSearchQuery) desktopInput.value = publicSearchQuery;
+      if (mobileInput && mobileInput.value !== publicSearchQuery) mobileInput.value = publicSearchQuery;
+      renderPublicPortal();
+      if (publicSearchQuery.trim().length >= 2) {
+        window.navigatePublicSection('kategori');
+      }
+    };
+
+    window.clearPublicSearch = function () {
+      publicSearchQuery = '';
+      const desktopInput = document.getElementById('public-search-input');
+      const mobileInput = document.getElementById('mobile-search-input');
+      if (desktopInput) desktopInput.value = '';
+      if (mobileInput) mobileInput.value = '';
+      renderPublicPortal();
+    };
+
+    window.resetCategoryAndSearch = function () {
+      selectedPublicCategory = 'Semua';
+      window.clearPublicSearch();
+    };
+
+    /* ------------------------------------------------------------------- */
+    /* AUTENTIKASI ADMIN (SEGERAK TERUS DENGAN FIRESTORE)                  */
+    /* ------------------------------------------------------------------- */
+    window.handleAdminHeaderClick = function () {
+      if (currentAdmin) {
+        openAdminDashboard();
+      } else {
+        document.getElementById('login-error-msg').classList.add('hidden');
+        document.getElementById('login-username').value = '';
+        document.getElementById('login-password').value = '';
+        document.getElementById('admin-login-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('login-username').focus(), 50);
+      }
+    };
+
+    window.closeLoginModal = function () {
+      document.getElementById('admin-login-modal').classList.add('hidden');
+    };
+
+    window.handleAdminLogin = async function (event) {
+      event.preventDefault();
+      const username = document.getElementById('login-username').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error-msg');
+      const submitBtn = document.getElementById('login-submit-btn');
+
+      errBox.classList.add('hidden');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Mengesahkan...';
+      }
+
+      try {
+        let adminListToVerify = admins;
+
+        // Ambil senarai admin terkini terus daripada Firestore supaya admin baharu dari peranti lain terus boleh log masuk
+        if (useCloud && db && fbUser) {
+          const snap = await getDocs(getColRef('admins'));
+          const freshAdmins = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          adminListToVerify = ensureProtectedAdminInArray(freshAdmins);
+          admins = adminListToVerify;
         }
-      };
 
-      window.toggleMobileMenu = function (forceState) {
-        const menu = document.getElementById('mobile-nav-menu');
-        if (!menu) return;
-        if (typeof forceState === 'boolean') {
-          menu.classList.toggle('hidden', !forceState);
-        } else {
-          menu.classList.toggle('hidden');
-        }
-      };
-
-      window.selectPublicCategory = function (category) {
-        selectedPublicCategory = category;
-        renderPublicPortal();
-      };
-
-      window.handlePublicSearch = function (query) {
-        publicSearchQuery = query || '';
-        const desktopInput = document.getElementById('public-search-input');
-        const mobileInput = document.getElementById('mobile-search-input');
-        if (desktopInput && desktopInput.value !== publicSearchQuery) desktopInput.value = publicSearchQuery;
-        if (mobileInput && mobileInput.value !== publicSearchQuery) mobileInput.value = publicSearchQuery;
-        renderPublicPortal();
-        if (publicSearchQuery.trim().length >= 2) {
-          window.navigatePublicSection('kategori');
-        }
-      };
-
-      window.clearPublicSearch = function () {
-        publicSearchQuery = '';
-        const desktopInput = document.getElementById('public-search-input');
-        const mobileInput = document.getElementById('mobile-search-input');
-        if (desktopInput) desktopInput.value = '';
-        if (mobileInput) mobileInput.value = '';
-        renderPublicPortal();
-      };
-
-      window.resetCategoryAndSearch = function () {
-        selectedPublicCategory = 'Semua';
-        window.clearPublicSearch();
-      };
-
-      /* ----------------------------------------------------------------- */
-      /* AUTENTIKASI ADMIN                                                 */
-      /* ----------------------------------------------------------------- */
-      window.handleAdminHeaderClick = function () {
-        if (currentAdmin) {
-          openAdminDashboard();
-        } else {
-          document.getElementById('login-error-msg').classList.add('hidden');
-          document.getElementById('login-username').value = '';
-          document.getElementById('login-password').value = '';
-          document.getElementById('admin-login-modal').classList.remove('hidden');
-          setTimeout(() => document.getElementById('login-username').focus(), 50);
-        }
-      };
-
-      window.closeLoginModal = function () {
-        document.getElementById('admin-login-modal').classList.add('hidden');
-      };
-
-      window.handleAdminLogin = function (event) {
-        event.preventDefault();
-        const username = document.getElementById('login-username').value.trim().toLowerCase();
-        const password = document.getElementById('login-password').value;
-        const errBox = document.getElementById('login-error-msg');
-
-        const found = admins.find(
-          (a) => a.email.trim().toLowerCase() === username && a.password === password
+        const found = adminListToVerify.find(
+          (a) => (a.email || '').trim().toLowerCase() === username && a.password === password
         );
 
         if (!found) {
@@ -2339,621 +2653,736 @@
         window.closeLoginModal();
         openAdminDashboard();
         showToast(`Selamat kembali, ${currentAdmin.name}!`, 'success');
+      } catch (err) {
+        console.error('Ralat log masuk admin:', err);
+        errBox.textContent = 'Gagal menyambung ke pangkalan data. Sila cuba sebentar lagi.';
+        errBox.classList.remove('hidden');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Log Masuk ke Panel CMS';
+        }
+      }
+    };
+
+    window.logoutAdmin = function () {
+      currentAdmin = null;
+      try {
+        sessionStorage.removeItem(SS_CURRENT_ADMIN_KEY);
+      } catch (e) { /* abaikan */ }
+      window.exitToPublicSite();
+      showToast('Anda telah berjaya log keluar daripada Panel Admin.', 'info');
+    };
+
+    function openAdminDashboard() {
+      document.getElementById('public-app').classList.add('hidden');
+      document.getElementById('admin-app').classList.remove('hidden');
+      document.getElementById('admin-current-user-name').textContent = currentAdmin.name;
+      document.getElementById('admin-current-user-role').textContent = currentAdmin.role;
+      window.switchAdminView('dashboard');
+    }
+
+    window.exitToPublicSite = function () {
+      document.getElementById('admin-app').classList.add('hidden');
+      document.getElementById('public-app').classList.remove('hidden');
+      renderPublicPortal();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.toggleAdminSidebar = function (open) {
+      const sidebar = document.getElementById('admin-sidebar');
+      const overlay = document.getElementById('admin-sidebar-overlay');
+      if (!sidebar || !overlay) return;
+      sidebar.classList.toggle('-translate-x-full', !open);
+      overlay.classList.toggle('hidden', !open);
+    };
+
+    /* ------------------------------------------------------------------- */
+    /* NAVIGASI & PAPARAN PANEL ADMIN CMS                                  */
+    /* ------------------------------------------------------------------- */
+    window.switchAdminView = function (viewName) {
+      currentAdminView = viewName;
+      const views = ['dashboard', 'editor', 'posts', 'org', 'admins'];
+      const titles = {
+        dashboard: 'Papan Pemuka',
+        editor: 'Editor Berita',
+        posts: 'Urus Semua Berita',
+        org: 'Sunting Tentang Kami',
+        admins: 'Urus Akaun Admin',
       };
 
-      window.logoutAdmin = function () {
-        currentAdmin = null;
-        try {
-          sessionStorage.removeItem(SS_CURRENT_ADMIN_KEY);
-        } catch (e) { /* abaikan */ }
-        window.exitToPublicSite();
-        showToast('Anda telah berjaya log keluar daripada Panel Admin.', 'info');
-      };
+      views.forEach((v) => {
+        const el = document.getElementById(`admin-view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
 
-      function openAdminDashboard() {
-        document.getElementById('public-app').classList.add('hidden');
-        document.getElementById('admin-app').classList.remove('hidden');
-        document.getElementById('admin-current-user-name').textContent = currentAdmin.name;
-        document.getElementById('admin-current-user-role').textContent = currentAdmin.role;
-        window.switchAdminView('dashboard');
+      document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-admin-nav') === viewName;
+        btn.classList.toggle('bg-crimson-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-300', !active);
+        btn.classList.toggle('hover:bg-slate-800', !active);
+      });
+
+      document.getElementById('admin-topbar-title').textContent = titles[viewName] || 'Panel Admin';
+      window.toggleAdminSidebar(false);
+
+      if (viewName === 'dashboard') renderAdminDashboard();
+      if (viewName === 'posts') renderAdminPostsTable();
+      if (viewName === 'org') populateOrgForm();
+      if (viewName === 'admins') renderAdminUsersList();
+    };
+
+    function renderAdminDashboard() {
+      const published = articles.filter((a) => a.status === 'published');
+      const drafts = articles.filter((a) => a.status !== 'published');
+
+      document.getElementById('stat-total-articles').textContent = articles.length;
+      document.getElementById('stat-published-articles').textContent = published.length;
+      document.getElementById('stat-draft-articles').textContent = drafts.length;
+      document.getElementById('stat-categories-count').textContent = CATEGORIES.length;
+
+      const recent = [...articles]
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 5);
+
+      const listEl = document.getElementById('dashboard-recent-list');
+      if (recent.length === 0) {
+        listEl.innerHTML = '<p class="text-sm text-slate-500 py-4">Tiada berita lagi.</p>';
+        return;
       }
 
-      window.exitToPublicSite = function () {
-        document.getElementById('admin-app').classList.add('hidden');
-        document.getElementById('public-app').classList.remove('hidden');
-        renderPublicPortal();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      };
-
-      window.toggleAdminSidebar = function (open) {
-        const sidebar = document.getElementById('admin-sidebar');
-        const overlay = document.getElementById('admin-sidebar-overlay');
-        if (!sidebar || !overlay) return;
-        sidebar.classList.toggle('-translate-x-full', !open);
-        overlay.classList.toggle('hidden', !open);
-      };
-
-      /* ----------------------------------------------------------------- */
-      /* NAVIGASI & PAPARAN PANEL ADMIN CMS                                */
-      /* ----------------------------------------------------------------- */
-      window.switchAdminView = function (viewName) {
-        const views = ['dashboard', 'editor', 'posts', 'org', 'admins'];
-        const titles = {
-          dashboard: 'Papan Pemuka',
-          editor: 'Editor Berita',
-          posts: 'Urus Semua Berita',
-          org: 'Sunting Tentang Kami',
-          admins: 'Urus Akaun Admin',
-        };
-
-        views.forEach((v) => {
-          const el = document.getElementById(`admin-view-${v}`);
-          if (el) el.classList.toggle('hidden', v !== viewName);
-        });
-
-        document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
-          const active = btn.getAttribute('data-admin-nav') === viewName;
-          btn.classList.toggle('bg-crimson-600', active);
-          btn.classList.toggle('text-white', active);
-          btn.classList.toggle('text-slate-300', !active);
-          btn.classList.toggle('hover:bg-slate-800', !active);
-        });
-
-        document.getElementById('admin-topbar-title').textContent = titles[viewName] || 'Panel Admin';
-        window.toggleAdminSidebar(false);
-
-        if (viewName === 'dashboard') renderAdminDashboard();
-        if (viewName === 'posts') renderAdminPostsTable();
-        if (viewName === 'org') populateOrgForm();
-        if (viewName === 'admins') renderAdminUsersList();
-      };
-
-      function renderAdminDashboard() {
-        const published = articles.filter((a) => a.status === 'published');
-        const drafts = articles.filter((a) => a.status !== 'published');
-
-        document.getElementById('stat-total-articles').textContent = articles.length;
-        document.getElementById('stat-published-articles').textContent = published.length;
-        document.getElementById('stat-draft-articles').textContent = drafts.length;
-        document.getElementById('stat-categories-count').textContent = CATEGORIES.length;
-
-        const recent = [...articles]
-          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-          .slice(0, 5);
-
-        const listEl = document.getElementById('dashboard-recent-list');
-        if (recent.length === 0) {
-          listEl.innerHTML = '<p class="text-sm text-slate-500 py-4">Tiada berita lagi.</p>';
-          return;
-        }
-
-        listEl.innerHTML = recent
-          .map(
-            (art) => `
-            <div class="py-3 flex items-center justify-between gap-4">
-              <div class="flex items-center gap-3 min-w-0">
-                <img src="${art.image || getFallbackImage(art.category)}" onerror="this.src='${getFallbackImage(art.category)}'" alt="" class="w-12 h-10 rounded-lg object-cover bg-slate-100 shrink-0" />
-                <div class="min-w-0">
-                  <div class="font-bold text-sm text-navy-900 truncate">${escapeHtml(art.title)}</div>
-                  <div class="text-xs text-slate-500">${escapeHtml(art.category)} &bull; ${formatMalayDate(art.createdAt)}</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${art.status === 'published' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
-                  ${art.status === 'published' ? 'Diterbitkan' : 'Draf'}
-                </span>
-                <button type="button" onclick="editArticle('${art.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-navy-900 hover:text-white text-xs font-bold transition">Sunting</button>
+      listEl.innerHTML = recent
+        .map(
+          (art) => `
+          <div class="py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${art.image || getFallbackImage(art.category)}" onerror="this.src='${getFallbackImage(art.category)}'" alt="" class="w-12 h-10 rounded-lg object-cover bg-slate-100 shrink-0" />
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-navy-900 truncate">${escapeHtml(art.title)}</div>
+                <div class="text-xs text-slate-500">${escapeHtml(art.category)} &bull; ${formatMalayDate(art.createdAt)}</div>
               </div>
             </div>
-          `
-          )
-          .join('');
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${art.status === 'published' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                ${art.status === 'published' ? 'Diterbitkan' : 'Draf'}
+              </span>
+              <button type="button" onclick="editArticle('${art.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-navy-900 hover:text-white text-xs font-bold transition">Sunting</button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* EDITOR ARTIKEL & MUAT NAIK GAMBAR (MAMPATAN 800px / 0.72)           */
+    /* ------------------------------------------------------------------- */
+    window.openNewArticleEditor = function () {
+      document.getElementById('editor-heading').textContent = 'Tulis Berita Baharu';
+      document.getElementById('editor-article-id').value = '';
+      document.getElementById('editor-title').value = '';
+      document.getElementById('editor-category').value = 'Nasional';
+      document.getElementById('editor-author').value = currentAdmin ? currentAdmin.name : 'Meja Berita Media Cakna';
+      document.getElementById('editor-excerpt').value = '';
+      document.getElementById('editor-content').value = '';
+      document.getElementById('editor-featured').checked = false;
+      window.clearEditorImage();
+      window.switchAdminView('editor');
+    };
+
+    window.editArticle = function (articleId) {
+      const art = articles.find((a) => a.id === articleId);
+      if (!art) return;
+
+      document.getElementById('editor-heading').textContent = 'Sunting Berita';
+      document.getElementById('editor-article-id').value = art.id;
+      document.getElementById('editor-title').value = art.title;
+      document.getElementById('editor-category').value = art.category;
+      document.getElementById('editor-author').value = art.author || '';
+      document.getElementById('editor-excerpt').value = art.excerpt || '';
+      document.getElementById('editor-content').value = art.content || '';
+      document.getElementById('editor-featured').checked = Boolean(art.featured);
+
+      editorImageData = art.image || '';
+      const urlInput = document.getElementById('editor-image-url');
+      urlInput.value = editorImageData.startsWith('http') ? editorImageData : '';
+      updateEditorImagePreview(editorImageData);
+
+      window.switchAdminView('editor');
+    };
+
+    function updateEditorImagePreview(src) {
+      const wrap = document.getElementById('editor-image-preview-wrap');
+      const img = document.getElementById('editor-image-preview');
+      if (src) {
+        img.src = src;
+        wrap.classList.remove('hidden');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+      }
+    }
+
+    window.clearEditorImage = function () {
+      editorImageData = '';
+      document.getElementById('editor-image-file').value = '';
+      document.getElementById('editor-image-url').value = '';
+      updateEditorImagePreview('');
+    };
+
+    window.handleEditorImageUrl = function (url) {
+      editorImageData = url.trim();
+      updateEditorImagePreview(editorImageData);
+    };
+
+    window.handleEditorImageUpload = function (event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Sila pilih fail gambar yang sah (JPG, PNG atau WEBP).', 'error');
+        return;
       }
 
-      /* ----------------------------------------------------------------- */
-      /* EDITOR ARTIKEL & MUAT NAIK GAMBAR                                 */
-      /* ----------------------------------------------------------------- */
-      window.openNewArticleEditor = function () {
-        document.getElementById('editor-heading').textContent = 'Tulis Berita Baharu';
-        document.getElementById('editor-article-id').value = '';
-        document.getElementById('editor-title').value = '';
-        document.getElementById('editor-category').value = 'Nasional';
-        document.getElementById('editor-author').value = currentAdmin ? currentAdmin.name : 'Meja Berita Media Cakna';
-        document.getElementById('editor-excerpt').value = '';
-        document.getElementById('editor-content').value = '';
-        document.getElementById('editor-featured').checked = false;
-        window.clearEditorImage();
-        window.switchAdminView('editor');
-      };
-
-      window.editArticle = function (articleId) {
-        const art = articles.find((a) => a.id === articleId);
-        if (!art) return;
-
-        document.getElementById('editor-heading').textContent = 'Sunting Berita';
-        document.getElementById('editor-article-id').value = art.id;
-        document.getElementById('editor-title').value = art.title;
-        document.getElementById('editor-category').value = art.category;
-        document.getElementById('editor-author').value = art.author || '';
-        document.getElementById('editor-excerpt').value = art.excerpt || '';
-        document.getElementById('editor-content').value = art.content || '';
-        document.getElementById('editor-featured').checked = Boolean(art.featured);
-
-        editorImageData = art.image || '';
-        const urlInput = document.getElementById('editor-image-url');
-        urlInput.value = editorImageData.startsWith('http') ? editorImageData : '';
-        updateEditorImagePreview(editorImageData);
-
-        window.switchAdminView('editor');
-      };
-
-      function updateEditorImagePreview(src) {
-        const wrap = document.getElementById('editor-image-preview-wrap');
-        const img = document.getElementById('editor-image-preview');
-        if (src) {
-          img.src = src;
-          wrap.classList.remove('hidden');
-        } else {
-          img.src = '';
-          wrap.classList.add('hidden');
-        }
-      }
-
-      window.clearEditorImage = function () {
-        editorImageData = '';
-        document.getElementById('editor-image-file').value = '';
-        document.getElementById('editor-image-url').value = '';
-        updateEditorImagePreview('');
-      };
-
-      window.handleEditorImageUrl = function (url) {
-        editorImageData = url.trim();
-        updateEditorImagePreview(editorImageData);
-      };
-
-      window.handleEditorImageUpload = function (event) {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
-        if (!file.type.startsWith('image/')) {
-          showToast('Sila pilih fail gambar yang sah (JPG, PNG atau WEBP).', 'error');
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          const img = new Image();
-          img.onload = function () {
-            const maxW = 1000;
-            const scale = img.width > maxW ? maxW / img.width : 1;
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            editorImageData = canvas.toDataURL('image/jpeg', 0.8);
-            document.getElementById('editor-image-url').value = '';
-            updateEditorImagePreview(editorImageData);
-            showToast('Gambar berjaya dimuat naik dan dioptimumkan!', 'success');
-          };
-          img.src = e.target.result;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const maxW = 800;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          editorImageData = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('editor-image-url').value = '';
+          updateEditorImagePreview(editorImageData);
+          showToast('Gambar berjaya dimuat naik dan dioptimumkan!', 'success');
         };
-        reader.readAsDataURL(file);
+        img.src = e.target.result;
       };
+      reader.readAsDataURL(file);
+    };
 
-      window.insertEditorFormat = function (tag) {
-        const ta = document.getElementById('editor-content');
-        const start = ta.selectionStart;
-        const end = ta.selectionEnd;
-        const selected = ta.value.substring(start, end) || 'Teks anda di sini';
+    window.insertEditorFormat = function (tag) {
+      const ta = document.getElementById('editor-content');
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const selected = ta.value.substring(start, end) || 'Teks anda di sini';
 
-        let snippet = '';
-        if (tag === 'ul') {
-          snippet = `\n<ul>\n  <li>${selected}</li>\n  <li>Perkara kedua</li>\n</ul>\n`;
-        } else if (tag === 'p' || tag === 'h3' || tag === 'blockquote') {
-          snippet = `\n<${tag}>${selected}</${tag}>\n`;
-        } else {
-          snippet = `<${tag}>${selected}</${tag}>`;
-        }
-
-        ta.value = ta.value.substring(0, start) + snippet + ta.value.substring(end);
-        ta.focus();
-      };
-
-      function normalizeArticleHtml(raw) {
-        const trimmed = raw.trim();
-        if (!trimmed) return '';
-        if (/<[a-z][\s\S]*>/i.test(trimmed)) return trimmed;
-        return trimmed
-          .split(/\n{2,}/)
-          .map((para) => `<p>${escapeHtml(para).replace(/\n/g, '<br>')}</p>`)
-          .join('');
+      let snippet = '';
+      if (tag === 'ul') {
+        snippet = `\n<ul>\n  <li>${selected}</li>\n  <li>Perkara kedua</li>\n</ul>\n`;
+      } else if (tag === 'p' || tag === 'h3' || tag === 'blockquote') {
+        snippet = `\n<${tag}>${selected}</${tag}>\n`;
+      } else {
+        snippet = `<${tag}>${selected}</${tag}>`;
       }
 
-      window.saveArticleFromEditor = function (status) {
-        const id = document.getElementById('editor-article-id').value;
-        const title = document.getElementById('editor-title').value.trim();
-        const category = document.getElementById('editor-category').value;
-        const author = document.getElementById('editor-author').value.trim() || 'Meja Berita Media Cakna';
-        const excerpt = document.getElementById('editor-excerpt').value.trim();
-        const rawContent = document.getElementById('editor-content').value.trim();
-        const featured = document.getElementById('editor-featured').checked;
+      ta.value = ta.value.substring(0, start) + snippet + ta.value.substring(end);
+      ta.focus();
+    };
 
-        if (!title || !excerpt || !rawContent) {
-          showToast('Sila lengkapkan Tajuk, Ringkasan dan Kandungan Artikel.', 'error');
-          return;
-        }
+    function normalizeArticleHtml(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return '';
+      if (/<[a-z][\s\S]*>/i.test(trimmed)) return trimmed;
+      return trimmed
+        .split(/\n{2,}/)
+        .map((para) => `<p>${escapeHtml(para).replace(/\n/g, '<br>')}</p>`)
+        .join('');
+    }
 
-        const content = normalizeArticleHtml(rawContent);
-        const image = editorImageData || getFallbackImage(category);
+    window.saveArticleFromEditor = async function (status) {
+      const id = document.getElementById('editor-article-id').value;
+      const title = document.getElementById('editor-title').value.trim();
+      const category = document.getElementById('editor-category').value;
+      const author = document.getElementById('editor-author').value.trim() || 'Meja Berita Media Cakna';
+      const excerpt = document.getElementById('editor-excerpt').value.trim();
+      const rawContent = document.getElementById('editor-content').value.trim();
+      const featured = document.getElementById('editor-featured').checked;
 
-        if (featured) {
-          articles.forEach((a) => {
-            a.featured = false;
-          });
-        }
+      if (!title || !excerpt || !rawContent) {
+        showToast('Sila lengkapkan Tajuk, Ringkasan dan Kandungan Artikel.', 'error');
+        return;
+      }
 
-        if (id) {
-          const idx = articles.findIndex((a) => a.id === id);
-          if (idx !== -1) {
-            articles[idx] = {
-              ...articles[idx],
-              title,
-              category,
-              author,
-              excerpt,
-              content,
-              image,
-              status,
-              featured,
-              updatedAt: new Date().toISOString(),
-            };
+      const content = normalizeArticleHtml(rawContent);
+      const image = editorImageData || getFallbackImage(category);
+      const publishBtn = document.getElementById('editor-publish-btn');
+      const draftBtn = document.getElementById('editor-draft-btn');
+
+      if (publishBtn) publishBtn.disabled = true;
+      if (draftBtn) draftBtn.disabled = true;
+
+      try {
+        const existing = id ? articles.find((a) => a.id === id) : null;
+        const articleId = id || `art-${Date.now()}`;
+        const payload = {
+          id: articleId,
+          title,
+          category,
+          author,
+          excerpt,
+          content,
+          image,
+          status,
+          featured,
+          createdAt: existing ? existing.createdAt : new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+
+        if (useCloud && db && fbUser) {
+          // Jika ditandakan sebagai Berita Utama, nyahtanda artikel utama lain di Firestore
+          if (featured) {
+            const otherFeatured = articles.filter((a) => a.featured && a.id !== articleId);
+            await Promise.all(
+              otherFeatured.map((a) => updateDoc(getDocRef('articles', a.id), { featured: false }))
+            );
           }
+          await setDoc(getDocRef('articles', articleId), payload);
         } else {
-          articles.unshift({
-            id: `art-${Date.now()}`,
-            title,
-            category,
-            author,
-            excerpt,
-            content,
-            image,
-            status,
-            featured,
-            createdAt: new Date().toISOString(),
-          });
-        }
-
-        if (saveToLocalCache()) {
+          if (featured) {
+            articles.forEach((a) => {
+              a.featured = false;
+            });
+          }
+          if (existing) {
+            const idx = articles.findIndex((a) => a.id === articleId);
+            if (idx !== -1) articles[idx] = payload;
+          } else {
+            articles.unshift(payload);
+          }
+          if (!saveToLocalCache()) return;
           renderPublicPortal();
-          window.switchAdminView('posts');
-          showToast(
-            status === 'published'
-              ? 'Berita berjaya diterbitkan ke laman awam!'
-              : 'Berita berjaya disimpan sebagai draf.',
-            'success'
-          );
-        }
-      };
-
-      /* ----------------------------------------------------------------- */
-      /* PENGURUSAN SENARAI BERITA                                         */
-      /* ----------------------------------------------------------------- */
-      window.setAdminStatusFilter = function (status) {
-        selectedAdminStatus = status;
-        renderAdminPostsTable();
-      };
-
-      window.renderAdminPostsTable = function () {
-        document.querySelectorAll('.admin-filter-btn').forEach((btn) => {
-          const active = btn.getAttribute('data-status-filter') === selectedAdminStatus;
-          btn.classList.toggle('bg-navy-900', active);
-          btn.classList.toggle('text-white', active);
-          btn.classList.toggle('bg-slate-100', !active);
-          btn.classList.toggle('text-slate-600', !active);
-        });
-
-        const searchEl = document.getElementById('admin-posts-search');
-        const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
-
-        const filtered = articles
-          .filter((art) => {
-            const matchStatus = selectedAdminStatus === 'all' || art.status === selectedAdminStatus;
-            const matchQ =
-              !q ||
-              art.title.toLowerCase().includes(q) ||
-              art.category.toLowerCase().includes(q) ||
-              (art.author || '').toLowerCase().includes(q);
-            return matchStatus && matchQ;
-          })
-          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-        const tbody = document.getElementById('admin-posts-table-body');
-        const empty = document.getElementById('admin-posts-empty');
-
-        if (filtered.length === 0) {
-          tbody.innerHTML = '';
-          empty.classList.remove('hidden');
-          return;
         }
 
-        empty.classList.add('hidden');
-        tbody.innerHTML = filtered
-          .map(
-            (art) => `
-            <tr class="hover:bg-slate-50">
-              <td class="py-3.5 pr-4">
-                <div class="flex items-center gap-3">
-                  <img src="${art.image || getFallbackImage(art.category)}" onerror="this.src='${getFallbackImage(art.category)}'" alt="" class="w-12 h-10 rounded-lg object-cover bg-slate-100 shrink-0" />
-                  <div class="min-w-0 max-w-xs">
-                    <div class="font-bold text-navy-900 truncate">${escapeHtml(art.title)}</div>
-                    <div class="text-xs text-slate-500">${escapeHtml(art.author || 'Meja Berita')} ${art.featured ? '&bull; <span class="text-crimson-600 font-semibold">Berita Utama</span>' : ''}</div>
-                  </div>
-                </div>
-              </td>
-              <td class="py-3.5 px-3 text-xs font-semibold text-slate-700">${escapeHtml(art.category)}</td>
-              <td class="py-3.5 px-3">
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${art.status === 'published' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
-                  ${art.status === 'published' ? 'Diterbitkan' : 'Draf'}
-                </span>
-              </td>
-              <td class="py-3.5 px-3 text-xs text-slate-500 whitespace-nowrap">${formatMalayDate(art.createdAt)}</td>
-              <td class="py-3.5 pl-3 text-right whitespace-nowrap space-x-1">
-                ${art.status === 'published' ? `<button type="button" onclick="openShareModal('${art.id}')" class="px-2.5 py-1 rounded-lg bg-crimson-50 hover:bg-crimson-600 text-crimson-600 hover:text-white text-xs font-bold transition">Kongsi</button>` : ''}
-                <button type="button" onclick="toggleArticleStatus('${art.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition">
-                  ${art.status === 'published' ? 'Jadikan Draf' : 'Terbitkan'}
-                </button>
-                <button type="button" onclick="editArticle('${art.id}')" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">Sunting</button>
-                <button type="button" onclick="promptDeleteArticle('${art.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-crimson-600 text-crimson-600 hover:text-white text-xs font-bold transition">Padam</button>
-              </td>
-            </tr>
-          `
-          )
-          .join('');
-      };
-
-      window.toggleArticleStatus = function (articleId) {
-        const art = articles.find((a) => a.id === articleId);
-        if (!art) return;
-        art.status = art.status === 'published' ? 'draft' : 'published';
-        saveToLocalCache();
-        renderAdminPostsTable();
-        renderPublicPortal();
+        window.switchAdminView('posts');
         showToast(
-          art.status === 'published' ? 'Berita kini diterbitkan kepada awam.' : 'Berita dialihkan ke Draf.',
+          status === 'published'
+            ? 'Berita berjaya diterbitkan ke laman awam!'
+            : 'Berita berjaya disimpan sebagai draf.',
+          'success'
+        );
+      } catch (err) {
+        console.error('Ralat menyimpan artikel:', err);
+        showToast('Gagal menyimpan berita ke awan. Sila cuba lagi.', 'error');
+      } finally {
+        if (publishBtn) publishBtn.disabled = false;
+        if (draftBtn) draftBtn.disabled = false;
+      }
+    };
+
+    /* ------------------------------------------------------------------- */
+    /* PENGURUSAN SENARAI BERITA                                           */
+    /* ------------------------------------------------------------------- */
+    window.setAdminStatusFilter = function (status) {
+      selectedAdminStatus = status;
+      renderAdminPostsTable();
+    };
+
+    window.renderAdminPostsTable = function () {
+      document.querySelectorAll('.admin-filter-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-status-filter') === selectedAdminStatus;
+        btn.classList.toggle('bg-navy-900', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-slate-100', !active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+
+      const searchEl = document.getElementById('admin-posts-search');
+      const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+      const filtered = articles
+        .filter((art) => {
+          const matchStatus = selectedAdminStatus === 'all' || art.status === selectedAdminStatus;
+          const matchQ =
+            !q ||
+            (art.title || '').toLowerCase().includes(q) ||
+            (art.category || '').toLowerCase().includes(q) ||
+            (art.author || '').toLowerCase().includes(q);
+          return matchStatus && matchQ;
+        })
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      const tbody = document.getElementById('admin-posts-table-body');
+      const empty = document.getElementById('admin-posts-empty');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      tbody.innerHTML = filtered
+        .map(
+          (art) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3.5 pr-4">
+              <div class="flex items-center gap-3">
+                <img src="${art.image || getFallbackImage(art.category)}" onerror="this.src='${getFallbackImage(art.category)}'" alt="" class="w-12 h-10 rounded-lg object-cover bg-slate-100 shrink-0" />
+                <div class="min-w-0 max-w-xs">
+                  <div class="font-bold text-navy-900 truncate">${escapeHtml(art.title)}</div>
+                  <div class="text-xs text-slate-500">${escapeHtml(art.author || 'Meja Berita')} ${art.featured ? '&bull; <span class="text-crimson-600 font-semibold">Berita Utama</span>' : ''}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-3 text-xs font-semibold text-slate-700">${escapeHtml(art.category)}</td>
+            <td class="py-3.5 px-3">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${art.status === 'published' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                ${art.status === 'published' ? 'Diterbitkan' : 'Draf'}
+              </span>
+            </td>
+            <td class="py-3.5 px-3 text-xs text-slate-500 whitespace-nowrap">${formatMalayDate(art.createdAt)}</td>
+            <td class="py-3.5 pl-3 text-right whitespace-nowrap space-x-1">
+              ${art.status === 'published' ? `<button type="button" onclick="openShareModal('${art.id}')" class="px-2.5 py-1 rounded-lg bg-crimson-50 hover:bg-crimson-600 text-crimson-600 hover:text-white text-xs font-bold transition">Kongsi</button>` : ''}
+              <button type="button" onclick="toggleArticleStatus('${art.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition">
+                ${art.status === 'published' ? 'Jadikan Draf' : 'Terbitkan'}
+              </button>
+              <button type="button" onclick="editArticle('${art.id}')" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">Sunting</button>
+              <button type="button" onclick="promptDeleteArticle('${art.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-crimson-600 text-crimson-600 hover:text-white text-xs font-bold transition">Padam</button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    };
+
+    window.toggleArticleStatus = async function (articleId) {
+      const art = articles.find((a) => a.id === articleId);
+      if (!art) return;
+      const newStatus = art.status === 'published' ? 'draft' : 'published';
+
+      try {
+        if (useCloud && db && fbUser) {
+          await updateDoc(getDocRef('articles', articleId), { status: newStatus });
+        } else {
+          art.status = newStatus;
+          saveToLocalCache();
+          renderAdminPostsTable();
+          renderPublicPortal();
+        }
+        showToast(
+          newStatus === 'published' ? 'Berita kini diterbitkan kepada awam.' : 'Berita dialihkan ke Draf.',
           'info'
         );
-      };
+      } catch (err) {
+        console.error('Ralat menukar status artikel:', err);
+        showToast('Gagal mengemas kini status berita.', 'error');
+      }
+    };
 
-      window.promptDeleteArticle = function (articleId) {
-        const art = articles.find((a) => a.id === articleId);
-        if (!art) return;
-        pendingDeleteArticleId = articleId;
-        document.getElementById('delete-confirm-title').textContent = art.title;
-        document.getElementById('delete-confirm-modal').classList.remove('hidden');
-      };
+    window.promptDeleteArticle = function (articleId) {
+      const art = articles.find((a) => a.id === articleId);
+      if (!art) return;
+      pendingDeleteArticleId = articleId;
+      document.getElementById('delete-confirm-title').textContent = art.title;
+      document.getElementById('delete-confirm-modal').classList.remove('hidden');
+    };
 
-      window.closeDeleteModal = function () {
-        pendingDeleteArticleId = null;
-        document.getElementById('delete-confirm-modal').classList.add('hidden');
-      };
+    window.closeDeleteModal = function () {
+      pendingDeleteArticleId = null;
+      document.getElementById('delete-confirm-modal').classList.add('hidden');
+    };
 
-      window.confirmDeleteArticle = function () {
-        if (!pendingDeleteArticleId) return;
-        articles = articles.filter((a) => a.id !== pendingDeleteArticleId);
-        saveToLocalCache();
+    window.confirmDeleteArticle = async function () {
+      if (!pendingDeleteArticleId) return;
+      const targetId = pendingDeleteArticleId;
+      const btn = document.getElementById('confirm-delete-btn');
+      if (btn) btn.disabled = true;
+
+      try {
+        if (useCloud && db && fbUser) {
+          await deleteDoc(getDocRef('articles', targetId));
+        } else {
+          articles = articles.filter((a) => a.id !== targetId);
+          saveToLocalCache();
+          renderAdminPostsTable();
+          renderAdminDashboard();
+          renderPublicPortal();
+        }
         window.closeDeleteModal();
-        renderAdminPostsTable();
-        renderAdminDashboard();
-        renderPublicPortal();
-        showToast('Artikel berjaya dipadam.', 'success');
+        showToast('Artikel berjaya dipadam merentas semua peranti.', 'success');
+      } catch (err) {
+        console.error('Ralat memadam artikel:', err);
+        showToast('Gagal memadam artikel. Sila cuba lagi.', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    /* ------------------------------------------------------------------- */
+    /* SUNTING TENTANG KAMI (ORGANISASI)                                   */
+    /* ------------------------------------------------------------------- */
+    function populateOrgForm() {
+      const socials = { ...DEFAULT_ORG_INFO.socials, ...(orgInfo.socials || {}) };
+      document.getElementById('org-input-name').value = orgInfo.name || '';
+      document.getElementById('org-input-desc').value = orgInfo.description || '';
+      document.getElementById('org-input-vision').value = orgInfo.vision || '';
+      document.getElementById('org-input-mission').value = orgInfo.mission || '';
+      document.getElementById('org-input-address').value = orgInfo.address || '';
+      document.getElementById('org-input-email').value = orgInfo.email || '';
+      document.getElementById('org-input-phone').value = orgInfo.phone || '';
+      document.getElementById('org-input-social-handle').value = orgInfo.socialHandle || '@MCAKK.UMT';
+      document.getElementById('org-input-facebook').value = socials.facebook || '';
+      document.getElementById('org-input-instagram').value = socials.instagram || '';
+      document.getElementById('org-input-tiktok').value = socials.tiktok || '';
+      document.getElementById('org-input-threads').value = socials.threads || '';
+      document.getElementById('org-input-telegram').value = socials.telegram || '';
+    }
+
+    window.saveOrgInfo = async function (event) {
+      event.preventDefault();
+      const saveBtn = document.getElementById('org-save-btn');
+      if (saveBtn) saveBtn.disabled = true;
+
+      const updatedOrg = {
+        name: document.getElementById('org-input-name').value.trim(),
+        description: document.getElementById('org-input-desc').value.trim(),
+        vision: document.getElementById('org-input-vision').value.trim(),
+        mission: document.getElementById('org-input-mission').value.trim(),
+        address: document.getElementById('org-input-address').value.trim(),
+        email: document.getElementById('org-input-email').value.trim(),
+        phone: document.getElementById('org-input-phone').value.trim(),
+        socialHandle: document.getElementById('org-input-social-handle').value.trim() || '@MCAKK.UMT',
+        socials: {
+          facebook: document.getElementById('org-input-facebook').value.trim(),
+          instagram: document.getElementById('org-input-instagram').value.trim(),
+          tiktok: document.getElementById('org-input-tiktok').value.trim(),
+          threads: document.getElementById('org-input-threads').value.trim(),
+          telegram: document.getElementById('org-input-telegram').value.trim(),
+        },
       };
 
-      /* ----------------------------------------------------------------- */
-      /* SUNTING TENTANG KAMI (ORGANISASI)                                 */
-      /* ----------------------------------------------------------------- */
-      function populateOrgForm() {
-        const socials = { ...DEFAULT_ORG_INFO.socials, ...(orgInfo.socials || {}) };
-        document.getElementById('org-input-name').value = orgInfo.name || '';
-        document.getElementById('org-input-desc').value = orgInfo.description || '';
-        document.getElementById('org-input-vision').value = orgInfo.vision || '';
-        document.getElementById('org-input-mission').value = orgInfo.mission || '';
-        document.getElementById('org-input-address').value = orgInfo.address || '';
-        document.getElementById('org-input-email').value = orgInfo.email || '';
-        document.getElementById('org-input-phone').value = orgInfo.phone || '';
-        document.getElementById('org-input-social-handle').value = orgInfo.socialHandle || '@MCAKK.UMT';
-        document.getElementById('org-input-facebook').value = socials.facebook || '';
-        document.getElementById('org-input-instagram').value = socials.instagram || '';
-        document.getElementById('org-input-tiktok').value = socials.tiktok || '';
-        document.getElementById('org-input-threads').value = socials.threads || '';
-        document.getElementById('org-input-telegram').value = socials.telegram || '';
-      }
-
-      window.saveOrgInfo = function (event) {
-        event.preventDefault();
-        orgInfo = {
-          name: document.getElementById('org-input-name').value.trim(),
-          description: document.getElementById('org-input-desc').value.trim(),
-          vision: document.getElementById('org-input-vision').value.trim(),
-          mission: document.getElementById('org-input-mission').value.trim(),
-          address: document.getElementById('org-input-address').value.trim(),
-          email: document.getElementById('org-input-email').value.trim(),
-          phone: document.getElementById('org-input-phone').value.trim(),
-          socialHandle: document.getElementById('org-input-social-handle').value.trim() || '@MCAKK.UMT',
-          socials: {
-            facebook: document.getElementById('org-input-facebook').value.trim(),
-            instagram: document.getElementById('org-input-instagram').value.trim(),
-            tiktok: document.getElementById('org-input-tiktok').value.trim(),
-            threads: document.getElementById('org-input-threads').value.trim(),
-            telegram: document.getElementById('org-input-telegram').value.trim(),
-          },
-        };
-        saveToLocalCache();
-        renderPublicPortal();
+      try {
+        if (useCloud && db && fbUser) {
+          await setDoc(getDocRef('settings', 'organization'), updatedOrg);
+        } else {
+          orgInfo = updatedOrg;
+          saveToLocalCache();
+          renderPublicPortal();
+        }
         showToast('Maklumat organisasi & media sosial berjaya dikemas kini!', 'success');
-      };
+      } catch (err) {
+        console.error('Ralat menyimpan maklumat organisasi:', err);
+        showToast('Gagal menyimpan maklumat organisasi.', 'error');
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+      }
+    };
 
-      /* ----------------------------------------------------------------- */
-      /* PENGURUSAN AKAUN ADMIN                                            */
-      /* ----------------------------------------------------------------- */
-      function renderAdminUsersList() {
-        const list = document.getElementById('admin-users-list');
-        if (!list) return;
-        list.innerHTML = admins
-          .map(
-            (adm) => `
-            <div class="py-3.5 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="font-bold text-sm text-navy-900 flex items-center gap-2">
-                  <span>${escapeHtml(adm.name)}</span>
-                  ${adm.protected ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-navy-900 text-white">Utama</span>' : ''}
-                </div>
-                <div class="text-xs text-slate-500 truncate">${escapeHtml(adm.email)} &bull; ${escapeHtml(adm.role)}</div>
+    /* ------------------------------------------------------------------- */
+    /* PENGURUSAN AKAUN ADMIN (DISIMPAN TERUS KE FIRESTORE)                */
+    /* ------------------------------------------------------------------- */
+    function renderAdminUsersList() {
+      const list = document.getElementById('admin-users-list');
+      if (!list) return;
+      list.innerHTML = admins
+        .map(
+          (adm) => `
+          <div class="py-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-navy-900 flex items-center gap-2">
+                <span>${escapeHtml(adm.name)}</span>
+                ${adm.protected ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-navy-900 text-white">Utama</span>' : ''}
               </div>
-              ${
-                adm.protected
-                  ? '<span class="text-[11px] text-slate-400 font-semibold">Dilindungi</span>'
-                  : `<button type="button" onclick="removeAdminAccount('${adm.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-crimson-600 text-crimson-600 hover:text-white text-xs font-bold transition">Padam</button>`
-              }
+              <div class="text-xs text-slate-500 truncate">${escapeHtml(adm.email)} &bull; ${escapeHtml(adm.role)}</div>
             </div>
-          `
-          )
-          .join('');
+            ${
+              adm.protected
+                ? '<span class="text-[11px] text-slate-400 font-semibold">Dilindungi</span>'
+                : `<button type="button" onclick="removeAdminAccount('${adm.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-crimson-600 text-crimson-600 hover:text-white text-xs font-bold transition">Padam</button>`
+            }
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    window.addAdminAccount = async function (event) {
+      event.preventDefault();
+      const form = event.target;
+      const name = document.getElementById('new-admin-name').value.trim();
+      const role = document.getElementById('new-admin-role').value.trim();
+      const email = document.getElementById('new-admin-email').value.trim().toLowerCase();
+      const password = document.getElementById('new-admin-password').value;
+      const btn = document.getElementById('add-admin-submit-btn');
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Mendaftar...';
       }
 
-      window.addAdminAccount = function (event) {
-        event.preventDefault();
-        const name = document.getElementById('new-admin-name').value.trim();
-        const role = document.getElementById('new-admin-role').value.trim();
-        const email = document.getElementById('new-admin-email').value.trim();
-        const password = document.getElementById('new-admin-password').value;
+      try {
+        let currentAdmins = admins;
+        if (useCloud && db && fbUser) {
+          const snap = await getDocs(getColRef('admins'));
+          currentAdmins = ensureProtectedAdminInArray(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        }
 
-        if (admins.some((a) => a.email.toLowerCase() === email.toLowerCase())) {
+        if (currentAdmins.some((a) => (a.email || '').trim().toLowerCase() === email)) {
           showToast('E-mel admin ini sudah berdaftar.', 'error');
           return;
         }
 
-        admins.push({
+        const newAdmin = {
           id: `adm-${Date.now()}`,
           name,
           role,
           email,
           password,
           protected: false,
-        });
-
-        saveToLocalCache();
-        event.target.reset();
-        renderAdminUsersList();
-        showToast('Akaun admin baharu berjaya didaftarkan!', 'success');
-      };
-
-      window.removeAdminAccount = function (adminId) {
-        const target = admins.find((a) => a.id === adminId);
-        if (!target || target.protected) return;
-        admins = admins.filter((a) => a.id !== adminId);
-        saveToLocalCache();
-        renderAdminUsersList();
-        showToast('Akaun admin telah dipadam.', 'info');
-      };
-
-      /* ----------------------------------------------------------------- */
-      /* EKSPORT & IMPORT SANDARAN JSON                                    */
-      /* ----------------------------------------------------------------- */
-      window.exportBackupJson = function () {
-        const payload = {
-          exportedAt: new Date().toISOString(),
-          organization: orgInfo,
-          articles,
+          createdAt: new Date().toISOString(),
         };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `sandaran-media-cakna-${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('Fail sandaran JSON berjaya dimuat turun.', 'success');
-      };
 
-      window.importBackupJson = function (event) {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          try {
-            const data = JSON.parse(e.target.result);
-            if (Array.isArray(data.articles)) articles = data.articles;
-            if (data.organization && typeof data.organization === 'object') {
-              orgInfo = {
+        if (useCloud && db && fbUser) {
+          // Tunggu pengesahan tulis Firestore sebelum papar notifikasi berjaya
+          await setDoc(getDocRef('admins', newAdmin.id), newAdmin);
+        } else {
+          admins.push(newAdmin);
+          saveToLocalCache();
+          renderAdminUsersList();
+        }
+
+        form.reset();
+        showToast('Akaun admin baharu berjaya didaftarkan dan disegerakkan!', 'success');
+      } catch (err) {
+        console.error('Ralat mendaftar admin baharu:', err);
+        showToast('Gagal mendaftar admin baharu ke awan. Sila cuba lagi.', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Daftar Admin Baharu';
+        }
+      }
+    };
+
+    window.removeAdminAccount = async function (adminId) {
+      const target = admins.find((a) => a.id === adminId);
+      if (!target || target.protected) return;
+
+      try {
+        if (useCloud && db && fbUser) {
+          await deleteDoc(getDocRef('admins', adminId));
+        } else {
+          admins = admins.filter((a) => a.id !== adminId);
+          saveToLocalCache();
+          renderAdminUsersList();
+        }
+        showToast('Akaun admin telah dipadam.', 'info');
+      } catch (err) {
+        console.error('Ralat memadam admin:', err);
+        showToast('Gagal memadam akaun admin.', 'error');
+      }
+    };
+
+    /* ------------------------------------------------------------------- */
+    /* EKSPORT & IMPORT SANDARAN JSON                                      */
+    /* ------------------------------------------------------------------- */
+    window.exportBackupJson = function () {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        organization: orgInfo,
+        articles,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sandaran-media-cakna-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Fail sandaran JSON berjaya dimuat turun.', 'success');
+    };
+
+    window.importBackupJson = function (event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          const importedArticles = Array.isArray(data.articles) ? data.articles : null;
+          const importedOrg = data.organization && typeof data.organization === 'object'
+            ? {
                 ...DEFAULT_ORG_INFO,
                 ...data.organization,
                 socials: { ...DEFAULT_ORG_INFO.socials, ...(data.organization.socials || {}) },
-              };
+              }
+            : null;
+
+          if (useCloud && db && fbUser) {
+            const ops = [];
+            if (importedArticles) {
+              importedArticles.forEach((art) => {
+                if (art && art.id) {
+                  ops.push(setDoc(getDocRef('articles', art.id), art));
+                }
+              });
             }
+            if (importedOrg) {
+              ops.push(setDoc(getDocRef('settings', 'organization'), importedOrg));
+            }
+            await Promise.all(ops);
+          } else {
+            if (importedArticles) articles = importedArticles;
+            if (importedOrg) orgInfo = importedOrg;
             saveToLocalCache();
             renderPublicPortal();
             renderAdminDashboard();
-            showToast('Data sandaran JSON berjaya dipulihkan!', 'success');
-          } catch (err) {
-            showToast('Fail JSON tidak sah. Sila semak fail sandaran anda.', 'error');
           }
-          event.target.value = '';
-        };
-        reader.readAsText(file);
-      };
-
-      /* ----------------------------------------------------------------- */
-      /* INISIALISASI APLIKASI                                             */
-      /* ----------------------------------------------------------------- */
-      function initApp() {
-        document.getElementById('current-malay-date').textContent = formatMalayDate(new Date().toISOString(), true);
-        document.getElementById('footer-year').textContent = new Date().getFullYear();
-
-        loadFromLocalCache();
-        renderAllBrandLogos();
-
-        try {
-          const savedSession = sessionStorage.getItem(SS_CURRENT_ADMIN_KEY);
-          if (savedSession) {
-            currentAdmin = JSON.parse(savedSession);
-          }
-        } catch (e) {
-          currentAdmin = null;
+          showToast('Data sandaran JSON berjaya dipulihkan!', 'success');
+        } catch (err) {
+          console.error('Ralat import JSON:', err);
+          showToast('Fail JSON tidak sah. Sila semak fail sandaran anda.', 'error');
         }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    };
 
-        renderPublicPortal();
+    /* ------------------------------------------------------------------- */
+    /* INISIALISASI APLIKASI                                               */
+    /* ------------------------------------------------------------------- */
+    async function initApp() {
+      document.getElementById('current-malay-date').textContent = formatMalayDate(new Date().toISOString(), true);
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
 
-        // Buka artikel secara automatik jika pautan kongsi (#berita=ID) dibuka
-        try {
-          const hash = window.location.hash || '';
-          const params = new URLSearchParams(window.location.search);
-          let sharedId = params.get('berita');
-          if (!sharedId && hash.startsWith('#berita=')) {
-            sharedId = decodeURIComponent(hash.slice('#berita='.length));
-          }
-          if (sharedId && articles.some((a) => a.id === sharedId && a.status === 'published')) {
-            window.openArticleReader(sharedId);
-          }
-        } catch (e) { /* abaikan */ }
+      renderAllBrandLogos();
 
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') {
-            window.closeArticleReader();
-            window.closeShareModal();
-            window.closeLoginModal();
-            window.closeDeleteModal();
-          }
-        });
+      try {
+        const savedSession = sessionStorage.getItem(SS_CURRENT_ADMIN_KEY);
+        if (savedSession) {
+          currentAdmin = JSON.parse(savedSession);
+        }
+      } catch (e) {
+        currentAdmin = null;
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initApp);
-      } else {
-        initApp();
-      }
-    })();
+      renderPublicPortal();
+
+      // Mulakan penyegerakan awan Firebase Firestore
+      await initCloudSync();
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          window.closeArticleReader();
+          window.closeShareModal();
+          window.closeLoginModal();
+          window.closeDeleteModal();
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
