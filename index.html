@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Media Cakna Kolej Kediaman — Portal Media &amp; Berita</title>
+  <title>Media Cakna Kolej Kediaman UMT — Portal Media &amp; Berita</title>
 
   <!-- Fon Google: Inter (teks UI) & Merriweather (tajuk berita editorial) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -676,6 +676,17 @@
           </span>
           <span>&bull;</span>
           <span id="reader-date"></span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 mt-4 text-sm text-slate-500">
+          <span class="inline-flex items-center gap-1.5" title="Jumlah bacaan">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="reader-view-count">0</span> tontonan
+          </span>
+          <button id="reader-like-button" type="button" onclick="toggleArticleLike(window._currentReaderArticleId)" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 font-semibold text-slate-600 hover:border-crimson-300 hover:text-crimson-600 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 00-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 00-.1-7.8z"/></svg>
+            <span id="reader-like-count">0</span> suka
+          </button>
         </div>
 
         <div id="reader-image-wrap" class="my-6 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
@@ -1382,6 +1393,9 @@
       onSnapshot,
       collection,
       getDocs,
+      increment,
+      arrayUnion,
+      arrayRemove,
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
     /* ------------------------------------------------------------------- */
@@ -1985,7 +1999,10 @@
       onSnapshot(
         getColRef('articles'),
         (snapshot) => {
-          articles = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          articles = snapshot.docs.map((d) => {
+            const data = d.data();
+            return { id: d.id, ...data, views: Number(data.views || 0), likes: Number(data.likes || 0), likedBy: Array.isArray(data.likedBy) ? data.likedBy : [] };
+          });
           refreshAllViews();
           checkInitialSharedArticleHash();
         },
@@ -2218,7 +2235,17 @@
             <p class="text-xs sm:text-sm text-slate-600 mt-2.5 line-clamp-3 leading-relaxed flex-1">
               ${escapeHtml(art.excerpt)}
             </p>
-            <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div class="mt-3 flex items-center gap-3 text-[11px] text-slate-500">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                ${Number(art.views || 0).toLocaleString()} tontonan
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 00-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 00-.1-7.8z"/></svg>
+                ${Number(art.likes || 0).toLocaleString()} suka
+              </span>
+            </div>
+            <div class="mt-3 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
               <span class="inline-flex items-center gap-1.5 text-xs font-bold text-crimson-600 group-hover:gap-2 transition-all">
                 Baca Selengkapnya
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -2424,16 +2451,99 @@
       ).join('');
     }
 
+
+    // Engagement counters: Firebase sync when configured, browser storage otherwise.
+    function getLocalLikedArticleIds() {
+      try { return JSON.parse(localStorage.getItem('mcakk-liked-articles') || '[]'); }
+      catch (e) { return []; }
+    }
+
+    function hasLikedArticle(art) {
+      if (!art) return false;
+      if (fbUser && Array.isArray(art.likedBy)) return art.likedBy.includes(fbUser.uid);
+      return getLocalLikedArticleIds().includes(art.id);
+    }
+
+    function updateReaderEngagement(art) {
+      const viewsEl = document.getElementById('reader-view-count');
+      const likesEl = document.getElementById('reader-like-count');
+      const likeBtn = document.getElementById('reader-like-button');
+      if (viewsEl) viewsEl.textContent = Number(art?.views || 0).toLocaleString();
+      if (likesEl) likesEl.textContent = Number(art?.likes || 0).toLocaleString();
+      if (likeBtn) {
+        const liked = hasLikedArticle(art);
+        likeBtn.classList.toggle('bg-crimson-50', liked);
+        likeBtn.classList.toggle('border-crimson-300', liked);
+        likeBtn.classList.toggle('text-crimson-600', liked);
+        likeBtn.classList.toggle('text-slate-600', !liked);
+        likeBtn.setAttribute('aria-pressed', String(liked));
+      }
+    }
+
+    async function recordArticleView(articleId) {
+      const art = articles.find((a) => a.id === articleId);
+      if (!art) return;
+      art.views = Number(art.views || 0) + 1;
+      updateReaderEngagement(art);
+      if (useCloud && db && fbUser) {
+        try {
+          await updateDoc(getDocRef('articles', articleId), { views: increment(1) });
+        } catch (err) {
+          console.error('Gagal merekod tontonan artikel:', err);
+        }
+      } else {
+        saveToLocalCache();
+      }
+    }
+
+    window.toggleArticleLike = async function (articleId) {
+      const art = articles.find((a) => a.id === articleId);
+      if (!art) return;
+      const alreadyLiked = hasLikedArticle(art);
+
+      if (useCloud && db && fbUser) {
+        try {
+          const changes = alreadyLiked
+            ? { likes: increment(-1), likedBy: arrayRemove(fbUser.uid) }
+            : { likes: increment(1), likedBy: arrayUnion(fbUser.uid) };
+          await updateDoc(getDocRef('articles', articleId), changes);
+          art.likes = Math.max(0, Number(art.likes || 0) + (alreadyLiked ? -1 : 1));
+          art.likedBy = alreadyLiked
+            ? (art.likedBy || []).filter((id) => id !== fbUser.uid)
+            : [...(art.likedBy || []), fbUser.uid];
+        } catch (err) {
+          console.error('Gagal mengemas kini suka artikel:', err);
+          showToast('Tidak dapat mengemas kini suka. Sila cuba lagi.', 'error');
+          return;
+        }
+      } else {
+        const likedIds = getLocalLikedArticleIds();
+        if (alreadyLiked) {
+          art.likes = Math.max(0, Number(art.likes || 0) - 1);
+          localStorage.setItem('mcakk-liked-articles', JSON.stringify(likedIds.filter((id) => id !== articleId)));
+        } else {
+          art.likes = Number(art.likes || 0) + 1;
+          localStorage.setItem('mcakk-liked-articles', JSON.stringify([...likedIds, articleId]));
+        }
+        saveToLocalCache();
+      }
+
+      updateReaderEngagement(art);
+      renderPublicPortal();
+    };
+
     window.openArticleReader = function (articleId) {
       const art = articles.find((a) => a.id === articleId);
       if (!art) return;
       window._currentReaderArticleId = articleId;
+      recordArticleView(articleId);
 
       document.getElementById('reader-category').textContent = art.category;
       document.getElementById('reader-title').textContent = art.title;
       document.getElementById('reader-author').textContent = art.author || 'Meja Berita Media Cakna';
       document.getElementById('reader-date').textContent = formatMalayDate(art.createdAt, true);
       document.getElementById('reader-excerpt').textContent = art.excerpt;
+      updateReaderEngagement(art);
 
       const img = document.getElementById('reader-image');
       img.src = art.image || getFallbackImage(art.category);
