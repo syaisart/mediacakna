@@ -2424,7 +2424,7 @@
       // Gunakan URL Worker supaya Facebook/WhatsApp/Telegram menerima OG metadata
       // khusus artikel sebelum pelayar diarahkan ke halaman utama GitHub Pages.
       const workerBase = ARTICLE_PREVIEW_WORKER_URL;
-      if (workerBase && !workerBase.includes('YOUR-WORKER-NAME')) {
+      if (workerBase && !workerBase.includes('https://mediacakna-preview.syamerisma02.workers.dev/')) {
         return `${workerBase.replace(/\\/$/, '')}/?id=${encodeURIComponent(articleId)}`;
       }
       // Fallback sementara jika Worker belum dikonfigurasi.
