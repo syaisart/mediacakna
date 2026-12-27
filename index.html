@@ -1902,21 +1902,30 @@
       updateStorageBadge('connecting');
 
       let activeConfig = null;
+
+      // GitHub Pages uses the custom Firebase configuration below.
+      // The __firebase_config path is retained for supported preview environments.
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
         try {
-          activeConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          activeConfig = typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
           useArtifactPath = true;
-          resolvedAppId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'default-app-id';
+          resolvedAppId = typeof __app_id !== 'undefined' && __app_id
+            ? __app_id
+            : 'default-app-id';
         } catch (err) {
           console.error('Ralat menghurai __firebase_config:', err);
         }
-      } else if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
+      }
+
+      if (!activeConfig && CUSTOM_FIREBASE_CONFIG?.apiKey && CUSTOM_FIREBASE_CONFIG?.projectId) {
         activeConfig = CUSTOM_FIREBASE_CONFIG;
         useArtifactPath = false;
       }
 
       if (!activeConfig) {
-        // Tiada konfigurasi Firebase — guna mod tempatan
+        console.error('Konfigurasi Firebase tidak dijumpai.');
         useCloud = false;
         loadFromLocalCache();
         updateStorageBadge('local');
@@ -1930,35 +1939,55 @@
         db = getFirestore(app);
         auth = getAuth(app);
 
-        // WAJIB: Sahkan identiti pengguna dahulu sebelum sebarang operasi Firestore
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          fbUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          fbUser = cred.user;
-        }
+        // Hadkan masa menunggu log masuk supaya lencana tidak kekal
+        // pada "Menyambung Awan..." selama-lamanya.
+        const authPromise = (async () => {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            return await signInWithCustomToken(auth, __initial_auth_token);
+          }
+          return await signInAnonymously(auth);
+        })();
+
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(
+            () => reject(new Error('Firebase Authentication timeout selepas 15 saat.')),
+            15000
+          );
+        });
+
+        const cred = await Promise.race([authPromise, timeoutPromise]);
+        fbUser = cred.user;
 
         if (!fbUser) {
-          throw new Error('Gagal mengesahkan sesi awan.');
+          throw new Error('Firebase tidak memulangkan pengguna yang disahkan.');
         }
 
         useCloud = true;
 
-        // Semaian awal satu kali sahaja (tiada semaian semula jika artikel dipadam)
-        await ensureCloudSeedData();
-
-        // Langgan perubahan masa nyata (onSnapshot) untuk Artikel, Admin & Organisasi
+        /*
+         * PENTING:
+         * Jangan jalankan ensureCloudSeedData() semasa laman awam dimulakan.
+         * Fungsi lama itu membaca/menulis admins dan settings. Jika peraturan
+         * keselamatan menolak salah satu koleksi tersebut, proses pemuatan
+         * artikel turut terbatal walaupun koleksi articles masih boleh dibaca.
+         *
+         * Langgan articles dahulu. Admin dan organization disegerakkan secara
+         * berasingan supaya kegagalan kedua-duanya tidak menyekat berita awam.
+         */
         subscribeToCloudData();
 
-        updateStorageBadge('cloud');
       } catch (err) {
-        console.error('Gagal menyambung ke Firebase Firestore:', err);
+        console.error('Gagal menyambung ke Firebase:', err);
         useCloud = false;
+        fbUser = null;
         loadFromLocalCache();
         updateStorageBadge('local');
         refreshAllViews();
         checkInitialSharedArticleHash();
+        showToast(
+          'Sambungan Firebase gagal. Semak Console (F12) untuk butiran ralat.',
+          'error'
+        );
       }
     }
 
@@ -2011,11 +2040,17 @@
             return { id: d.id, ...data, views: Number(data.views || 0), likes: Number(data.likes || 0), likedBy: Array.isArray(data.likedBy) ? data.likedBy : [] };
           });
           refreshAllViews();
+          updateStorageBadge('cloud');
           checkInitialSharedArticleHash();
         },
         (err) => {
           console.error('Ralat onSnapshot artikel:', err);
-          showToast('Gangguan penyegerakan senarai berita awan.', 'error');
+          useCloud = false;
+          updateStorageBadge('local');
+          showToast(
+            'Firebase tidak membenarkan laman membaca koleksi articles. Semak Firestore Rules dan Console (F12).',
+            'error'
+          );
         }
       );
 
@@ -2430,9 +2465,9 @@
       if (
         workerBase &&
         workerBase.startsWith('https://') &&
-        !workerBase.includes('REPLACE-WITH-YOUR-WORKER')
+        !workerBase.includes('mediacakna.syamerisma02.workers.dev/')
       ) {
-        return `${workerBase.replace(/\\/$/, '')}/?id=${encodeURIComponent(articleId)}`;
+        return `${workerBase.replace(/\/$/, '')}/?id=${encodeURIComponent(articleId)}`;
       }
 
       // Fallback untuk membuka artikel di laman utama jika URL Worker belum ditetapkan.
