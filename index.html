@@ -1403,6 +1403,10 @@
     /* Tampal konfigurasi projek Firebase anda di sini jika anda hos       */
     /* fail index.html ini di luar persekitaran pratinjau.                 */
     /* ------------------------------------------------------------------- */
+    // URL Cloudflare Worker yang akan menjana preview Open Graph untuk setiap artikel.
+    // Gantikan selepas Worker diterbitkan, contoh: https://mediacakna-share.nama-anda.workers.dev
+    const ARTICLE_PREVIEW_WORKER_URL = 'https://mediacakna-preview.syamerisma02.workers.dev/';
+
     const CUSTOM_FIREBASE_CONFIG = {
       apiKey: "AIzaSyCXDNeQTxZVQJBP4ASdvl-X6XniJAMLIh4",
   authDomain: "mcakk-5518f.firebaseapp.com",
@@ -2417,6 +2421,13 @@
     /* PEMBACA ARTIKEL PENUH & PERKONGSIAN MEDIA SOSIAL                    */
     /* ------------------------------------------------------------------- */
     function getArticleShareUrl(articleId) {
+      // Gunakan URL Worker supaya Facebook/WhatsApp/Telegram menerima OG metadata
+      // khusus artikel sebelum pelayar diarahkan ke halaman utama GitHub Pages.
+      const workerBase = ARTICLE_PREVIEW_WORKER_URL;
+      if (workerBase && !workerBase.includes('YOUR-WORKER-NAME')) {
+        return `${workerBase.replace(/\\/$/, '')}/?id=${encodeURIComponent(articleId)}`;
+      }
+      // Fallback sementara jika Worker belum dikonfigurasi.
       const base = window.location.href.split('#')[0];
       return `${base}#berita=${encodeURIComponent(articleId)}`;
     }
