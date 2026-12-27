@@ -1418,7 +1418,7 @@
      * Gantikan nilai ini dengan URL penuh Worker anda daripada Cloudflare.
      * Contoh: https://mediacakna-preview.SUBDOMAIN.workers.dev
      */
-    const ARTICLE_PREVIEW_WORKER_URL = 'https://mediacakna.syamerisma02.workers.dev/';
+    const ARTICLE_PREVIEW_WORKER_URL = 'https://mediacakna.kolejkediaman.workers.dev/';
 
     /* ------------------------------------------------------------------- */
     /* KONSTANTA & DATA LALAI                                              */
@@ -2459,20 +2459,16 @@
     /* PEMBACA ARTIKEL PENUH & PERKONGSIAN MEDIA SOSIAL                    */
     /* ------------------------------------------------------------------- */
     function getArticleShareUrl(articleId) {
-      const workerBase = (ARTICLE_PREVIEW_WORKER_URL || '').trim();
+      const workerBase = (ARTICLE_PREVIEW_WORKER_URL || '').trim().replace(/\/$/, '');
 
-      // Link Worker memberikan metadata Open Graph khusus untuk setiap artikel.
-      if (
-        workerBase &&
-        workerBase.startsWith('https://') &&
-        !workerBase.includes('mediacakna.syamerisma02.workers.dev/')
-      ) {
-        return `${workerBase.replace(/\/$/, '')}/?id=${encodeURIComponent(articleId)}`;
+      if (!workerBase || !workerBase.startsWith('https://')) {
+        console.error('ARTICLE_PREVIEW_WORKER_URL belum dikonfigurasi dengan betul.');
+        showToast('Pautan Worker belum dikonfigurasi. Sila hubungi pentadbir laman.', 'error');
+        return '';
       }
 
-      // Fallback untuk membuka artikel di laman utama jika URL Worker belum ditetapkan.
-      const base = window.location.href.split('#')[0];
-      return `${base}#berita=${encodeURIComponent(articleId)}`;
+      // Semua butang kongsi, salin pautan dan perkongsian natif menggunakan Worker.
+      return `${workerBase}/?id=${encodeURIComponent(articleId)}`;
     }
 
     function copyTextToClipboard(text, successMessage) {
@@ -2684,6 +2680,7 @@
       if (!art) return;
 
       const url = getArticleShareUrl(art.id);
+      if (!url) return;
       const handle = orgInfo.socialHandle || '@MCAKK.UMT';
       const title = art.title;
       const summary = `${title}\n\nBaca laporan penuh di ${orgInfo.name} (${handle}):\n${url}`;
