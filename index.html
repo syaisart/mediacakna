@@ -1413,6 +1413,13 @@
   appId: "1:869772881631:web:b9655cdabbf873c1b4036a"
     };
 
+    /*
+     * URL Cloudflare Worker untuk preview perkongsian artikel.
+     * Gantikan nilai ini dengan URL penuh Worker anda daripada Cloudflare.
+     * Contoh: https://mediacakna-preview.SUBDOMAIN.workers.dev
+     */
+    const ARTICLE_PREVIEW_WORKER_URL = 'https://mediacakna.syamerisma02.workers.dev/';
+
     /* ------------------------------------------------------------------- */
     /* KONSTANTA & DATA LALAI                                              */
     /* ------------------------------------------------------------------- */
@@ -2417,6 +2424,18 @@
     /* PEMBACA ARTIKEL PENUH & PERKONGSIAN MEDIA SOSIAL                    */
     /* ------------------------------------------------------------------- */
     function getArticleShareUrl(articleId) {
+      const workerBase = (ARTICLE_PREVIEW_WORKER_URL || '').trim();
+
+      // Link Worker memberikan metadata Open Graph khusus untuk setiap artikel.
+      if (
+        workerBase &&
+        workerBase.startsWith('https://') &&
+        !workerBase.includes('REPLACE-WITH-YOUR-WORKER')
+      ) {
+        return `${workerBase.replace(/\\/$/, '')}/?id=${encodeURIComponent(articleId)}`;
+      }
+
+      // Fallback untuk membuka artikel di laman utama jika URL Worker belum ditetapkan.
       const base = window.location.href.split('#')[0];
       return `${base}#berita=${encodeURIComponent(articleId)}`;
     }
